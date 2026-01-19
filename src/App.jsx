@@ -12,7 +12,7 @@ function App() {
     <BrowserRouter>
       <ToastContainer position="top-center" autoClose={3000} />
       <Routes>
-        <Route path="/" element={<AuthPage />} />
+        <Route path="/" element={<Home />} />
         <Route path="/bus-register" element={<BusRegister />} />
         <Route path="/bus-panel" element={<BusPanel />} /> 
         <Route path="/home" element={<Home />} />
