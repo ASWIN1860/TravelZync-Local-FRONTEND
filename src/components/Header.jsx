@@ -2,6 +2,7 @@ import React from 'react';
 import { Navbar, Nav, Container, Button, Form } from 'react-bootstrap';
 import { FaSearch, FaBus } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 const BRAND_RED = "#D32F2F"; 
 
@@ -20,20 +21,16 @@ export default function Header() {
         <Navbar.Toggle aria-controls="basic-navbar-nav" />
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="mx-auto fw-medium">
-            <Nav.Link href="/home" className="mx-2 text-dark">Home</Nav.Link>
-            <Nav.Link href="#routes" className="mx-2 text-dark">Routes</Nav.Link>
-            <Nav.Link href="#tracking" className="mx-2 text-dark">Live Tracking</Nav.Link>
-            <Nav.Link href="#tickets" className="mx-2 text-dark">Tickets</Nav.Link>
-            <Nav.Link href="#ai" className="mx-2 text-dark">AI-Assistant</Nav.Link>
+            <Link to={"/home"} className="mx-2 text-dark text-decoration-none">Home</Link>
+            <Link to={""} className="mx-2 text-dark text-decoration-none">Routes</Link>
+            <Link to={""} className="mx-2 text-dark text-decoration-none">Live Tracking</Link>
+            <Link to={""} className="mx-2 text-dark text-decoration-none">Tickets</Link>
+            <Link to={""} className="mx-2 text-dark text-decoration-none">AI-Assistant</Link>
           </Nav>
           <div className="d-flex align-items-center">
-            <FaSearch className="me-3 text-secondary" style={{ cursor: 'pointer' }} />
-            <Button variant="link" className="text-dark text-decoration-none me-2" onClick={() => navigate('/')}>
-              Login
-            </Button>
-            <Button style={{ backgroundColor: BRAND_RED, border: 'none' }} className="px-4 rounded-pill">
-              Get Started
-            </Button>
+            <FaSearch className="me-3 text-secondary" style={{ cursor: 'pointer',fontSize:'20px' }} />
+              <Link to={"/login"} className="mx-2 text-dark btn btn-danger text-white fw-bold"  onClick={() => navigate('/login')}>Login</Link>
+              <Link to={"/bus-register"} className="mx-2 text-dark btn btn-danger text-white fw-bold">Bus Register</Link>
           </div>
         </Navbar.Collapse>
       </Container>

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Container, Row, Col, Button, Form, Card, InputGroup, Spinner } from 'react-bootstrap';
-import { FaSearch, FaMicrophone, FaMapMarkerAlt, FaBus, FaTicketAlt, FaRobot, FaPaperPlane, FaCrosshairs } from 'react-icons/fa';
+import { FaSearch, FaMapMarkerAlt, FaBus, FaTicketAlt, FaRobot, FaPaperPlane, FaCrosshairs } from 'react-icons/fa';
 
 import Header from './Header';
 import Footer from './Footer';
@@ -62,38 +62,36 @@ export default function Home() {
   };
 
   return (
-    <div style={{ fontFamily: 'Segoe UI, sans-serif', overflowX: 'hidden' }}>
+    <div style={{ fontFamily: 'Segoe UI, sans-serif', overflowX: 'hidden', backgroundColor: '#fff' }}>
       <Header />
 
-      <Container className="py-5 my-4">
-        <Row className="align-items-center">
-          <Col lg={6} className="mb-4 mb-lg-0">
-            <h1 className="display-4 fw-bold mb-3">
+      {/* Hero Section */}
+      <Container className="py-4 py-md-5 my-md-4">
+        <Row className="align-items-center g-4">
+          <Col lg={6} className="text-center text-lg-start px-4 px-md-3">
+            <h1 className="display-5 display-md-4 fw-bold mb-3" style={{ lineHeight: '1.2' }}>
               Track Your Bus <br /> Travel Smarter.
             </h1>
-            <p className="text-muted lead mb-4">
+            <p className="text-muted lead mb-4" style={{ fontSize: '1.1rem' }}>
               Real-time bus tracking, ETA, tickets & AI assistance.
             </p>
 
             <div 
                 ref={searchRef}
-                className="bg-white shadow-sm border position-relative"
+                className="bg-white shadow border mx-auto mx-lg-0 position-relative"
                 style={{ 
-                    borderRadius: '30px', 
+                    borderRadius: isExpanded ? '20px' : '50px', 
                     maxWidth: '450px',
                     transition: 'all 0.3s ease',
-                    borderRadius: isExpanded ? '20px' : '50px',
-                    padding: '10px'
+                    padding: '8px'
                 }}
             >
-              
               <div className="d-flex align-items-center">
-                <FaSearch className="ms-2 text-muted" />
-                
+                <FaSearch className="ms-3 text-muted" />
                 <Form.Control 
                   type="text" 
                   placeholder="From..." 
-                  className="border-0 shadow-none bg-transparent"
+                  className="border-0 shadow-none bg-transparent py-2"
                   value={fromLocation}
                   onChange={(e) => setFromLocation(e.target.value)}
                   onFocus={() => setIsExpanded(true)} 
@@ -113,7 +111,7 @@ export default function Home() {
                 {!isExpanded && (
                     <Button 
                         style={{ backgroundColor: BRAND_RED, border: 'none' }} 
-                        className="rounded-pill px-4 py-2"
+                        className="rounded-pill px-4 py-2 d-none d-sm-block"
                         onClick={detectLocation}
                     >
                         Search
@@ -123,16 +121,15 @@ export default function Home() {
 
               <div 
                 style={{ 
-                    maxHeight: isExpanded ? '100px' : '0', 
+                    maxHeight: isExpanded ? '150px' : '0', 
                     opacity: isExpanded ? 1 : 0,
                     overflow: 'hidden',
                     transition: 'all 0.4s ease-in-out',
-                    marginTop: isExpanded ? '10px' : '0'
+                    padding: isExpanded ? '0 10px 10px 10px' : '0 10px'
                 }}
               >
                 <hr className="my-2 text-muted opacity-25" />
-
-                <div className="d-flex align-items-center mb-2">
+                <div className="d-flex align-items-center mb-3">
                     <FaMapMarkerAlt className="ms-2 text-danger" />
                     <Form.Control 
                         type="text" 
@@ -140,108 +137,110 @@ export default function Home() {
                         className="border-0 shadow-none bg-transparent"
                     />
                 </div>
-
                 <Button 
                     style={{ backgroundColor: BRAND_RED, border: 'none' }} 
-                    className="w-100 rounded-pill py-2"
+                    className="w-100 rounded-pill py-2 fw-bold"
                 >
                     Search Buses
                 </Button>
               </div>
-
             </div>
-
           </Col>
 
-          <Col lg={6} className="text-center position-relative">
+          <Col lg={6} className="text-center px-4">
             <img 
               src="https://img.freepik.com/free-vector/bus-stop-concept-illustration_114360-1748.jpg?w=826" 
               alt="Bus Map" 
               className="img-fluid"
-              style={{ borderRadius: '20px' }}
+              style={{ borderRadius: '20px', maxHeight: '400px', width: '100%', objectFit: 'cover' }}
             />
           </Col>
         </Row>
       </Container>
       
-      <div style={{ backgroundColor: BRAND_RED, color: 'white' }} className="py-5 mt-5">
-        <Container className="text-center">
-          <h2 className="mb-5 fw-bold">what we offer</h2>
-          <Row>
-            <Col md={3} className="mb-4">
-              <div className="p-3 border rounded-3 h-100" style={{ borderColor: 'rgba(255,255,255,0.3)' }}>
+      {/* Services Section */}
+      <div style={{ backgroundColor: BRAND_RED, color: 'white' }} className="py-5 mt-4">
+        <Container className="text-center px-4">
+          <h2 className="mb-5 fw-bold text-uppercase" style={{ letterSpacing: '1px' }}>What we offer</h2>
+          <Row className="g-4">
+            <Col md={6} lg={3}>
+              <div className="p-4 border rounded-4 h-100 transition-hover" style={{ borderColor: 'rgba(255,255,255,0.3)', backgroundColor: 'rgba(255,255,255,0.05)' }}>
                 <div className="fs-1 mb-3"><FaMapMarkerAlt /></div>
                 <h5 className="fw-bold">Live Bus Tracking</h5>
                 <p className="small opacity-75">Track your bus in real-time with live updates on its location</p>
               </div>
             </Col>
-            <Col md={3} className="mb-4">
-              <div className="p-3 border rounded-3 h-100">
+            <Col md={6} lg={3}>
+              <div className="p-4 border rounded-4 h-100" style={{ borderColor: 'rgba(255,255,255,0.3)', backgroundColor: 'rgba(255,255,255,0.05)' }}>
                 <div className="fs-1 mb-3"><FaBus /></div>
                 <h5 className="fw-bold">ETA prediction</h5>
                 <p className="small opacity-75">Get accurate estimated arrival time so you can plan your trip well</p>
               </div>
             </Col>
-            <Col md={3} className="mb-4">
-              <div className="p-3 border rounded-3 h-100">
+            <Col md={6} lg={3}>
+              <div className="p-4 border rounded-4 h-100" style={{ borderColor: 'rgba(255,255,255,0.3)', backgroundColor: 'rgba(255,255,255,0.05)' }}>
                 <div className="fs-1 mb-3"><FaTicketAlt /></div>
                 <h5 className="fw-bold">Digital Tickets</h5>
                 <p className="small opacity-75">Purchase and store bus tickets digitally for convenient travel experience</p>
               </div>
             </Col>
-            <Col md={3} className="mb-4">
-              <div className="p-3 border rounded-3 h-100">
+            <Col md={6} lg={3}>
+              <div className="p-4 border rounded-4 h-100" style={{ borderColor: 'rgba(255,255,255,0.3)', backgroundColor: 'rgba(255,255,255,0.05)' }}>
                 <div className="fs-1 mb-3"><FaRobot /></div>
                 <h5 className="fw-bold">AI Travel Assistant</h5>
                 <p className="small opacity-75">Ask our AI-assistant for help with routes, timing and travel tips.</p>
               </div>
             </Col>
           </Row>
-          <Button variant="light" className="mt-4 rounded-pill px-5 fw-bold text-danger">
+          <Button variant="light" className="mt-5 rounded-pill px-5 py-2 fw-bold text-danger shadow">
             View Routes
           </Button>
         </Container>
       </div>
 
-      <Container className="py-5">
-        <Row className="align-items-center">
-          <Col lg={4} className="mb-4">
+      {/* AI & Tracking Info Section */}
+      <Container className="py-5 my-4">
+        <Row className="align-items-center g-5 px-3">
+          <Col lg={4} className="text-center text-lg-start">
             <h2 className="fw-bold mb-3">Live Bus Tracking</h2>
-            <p className="text-muted">
+            <p className="text-muted mb-4">
               Your most automated track alerts buses, and updates what minute travel.
             </p>
-            <Button style={{ backgroundColor: BRAND_RED, border: 'none' }} className="rounded-pill px-4">
+            <Button style={{ backgroundColor: BRAND_RED, border: 'none' }} className="rounded-pill px-4 py-2 shadow-sm">
               View Routes
             </Button>
           </Col>
-          <Col lg={4}>
+          <Col lg={4} className="text-center">
             <img 
                src="https://img.freepik.com/free-vector/gps-navigation-concept-illustration_114360-4630.jpg?w=740" 
-               className="img-fluid rounded shadow" 
+               className="img-fluid rounded-4 shadow-sm" 
                alt="Map" 
+               style={{ maxWidth: '300px' }}
             />
           </Col>
-          <Col lg={4} className="mt-4 mt-lg-0">
+          <Col lg={4}>
              <Card className="shadow-lg border-0 rounded-4" style={{ overflow: 'hidden' }}>
                <Card.Header className="bg-white border-0 d-flex align-items-center p-3">
-                  <div className="bg-danger text-white rounded-circle p-2 me-2"><FaRobot /></div>
-                  <strong className="me-auto">TravelSync AI</strong>
-                  <span className="text-warning">●</span>
-               </Card.Header>
-               <Card.Body className="bg-light" style={{ minHeight: '200px' }}>
-                  <div className="bg-white p-2 rounded mb-2 shadow-sm" style={{ maxWidth: '80%' }}>
-                     hello! how can I assist you today?
+                  <div className="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center" style={{ width: '40px', height: '40px' }}><FaRobot /></div>
+                  <div className="ms-3">
+                    <div className="fw-bold">TravelSync AI</div>
+                    <small className="text-success">● Online</small>
                   </div>
-                  <div className="text-end">
-                    <Button variant="danger" size="sm" className="rounded-pill opacity-50">
+               </Card.Header>
+               <Card.Body className="bg-light p-3" style={{ minHeight: '180px' }}>
+                  <div className="bg-white p-3 rounded-3 mb-2 shadow-sm border-0" style={{ maxWidth: '85%', fontSize: '0.9rem' }}>
+                      Hello! How can I assist you with your journey today?
+                  </div>
+                  <div className="text-end mt-3">
+                    <Button variant="outline-danger" size="sm" className="rounded-pill px-3">
                         Ask a question
                     </Button>
                   </div>
                </Card.Body>
-               <Card.Footer className="bg-white p-2">
-                 <InputGroup>
-                    <Form.Control placeholder="Ask a question" className="border-0" />
-                    <Button variant="white"><FaPaperPlane className="text-muted" /></Button>
+               <Card.Footer className="bg-white p-2 border-0">
+                 <InputGroup className="bg-light rounded-pill px-2">
+                    <Form.Control placeholder="Type here..." className="border-0 bg-transparent shadow-none py-2" />
+                    <Button variant="link" className="text-danger p-0 px-2"><FaPaperPlane /></Button>
                  </InputGroup>
                </Card.Footer>
              </Card>

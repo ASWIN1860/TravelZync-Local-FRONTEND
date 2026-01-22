@@ -16,6 +16,7 @@ function App() {
         <Route path="/bus-register" element={<BusRegister />} />
         <Route path="/bus-panel" element={<BusPanel />} /> 
         <Route path="/home" element={<Home />} />
+        <Route path="/login" element={<AuthPage/>} />
       </Routes>
     </BrowserRouter>
   )

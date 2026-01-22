@@ -4,8 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { Container, Row, Col, Card, Form, Button } from 'react-bootstrap';
 
-import { loginAPI, registerAPI } from '../api/fetchApi';
-
 const BRAND_RED = "#D32F2F"; 
 
 export default function AuthPage() {
@@ -23,7 +21,7 @@ export default function AuthPage() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     
     if (!isLogin && formData.password !== formData.confirmPassword) {
@@ -31,67 +29,43 @@ export default function AuthPage() {
         return;
     }
 
-    try {
-      let result;
-
-      if (isLogin) {
-          result = await loginAPI(formData);
-      } else {
-          result = await registerAPI(formData);
-      }
-
-      if (result.status === 200 || result.status === 201) {
-          const data = result.data;
-          
-          if (data.token) {
-              localStorage.setItem('token', data.token);
-              if (data.role) localStorage.setItem('role', data.role);
-              
-              toast.success(isLogin ? "Welcome back!" : "Account created successfully!");
-              
-              setTimeout(() => {
-                 if (data.role === 'bus') {
-                     navigate('/bus-panel');
-                 } else {
-                     navigate('/home');
-                 }
-              }, 1500);
-          }
-      } else {
-          if (result.response && result.response.data) {
-              toast.error(result.response.data.error || "Request failed.");
-          } else {
-              toast.error("Network Error or Server Unreachable.");
-          }
-      }
-      
-    } catch (error) {
-      console.error("Unexpected Error:", error);
-      toast.error("An unexpected error occurred.");
+    toast.success(isLogin ? "Welcome back!" : "Account created successfully!");
+    
+    localStorage.setItem('token', 'mock-token-123');
+    if (isLogin && formData.email.includes('bus')) {
+        localStorage.setItem('role', 'bus');
+    } else {
+        localStorage.setItem('role', 'user');
     }
+    
+    setTimeout(() => {
+        if (isLogin && formData.email.includes('bus')) {
+             navigate('/bus-panel');
+        } else {
+             navigate('/home');
+        }
+    }, 1500);
   };
 
   return (
-    <div style={{ backgroundColor: '#f5f5f5', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <div style={{ backgroundColor: '#f5f5f5', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px 0' }}>
       <Container>
         <Row className="justify-content-center">
-          <Col md={10} lg={9}>
+          <Col xs={11} md={10} lg={9}>
             <Card className="shadow-lg border-0 rounded-4 overflow-hidden">
               <Row className="g-0">
-                
-                {/* LEFT SIDE */}
-                <Col md={6} className="d-flex flex-column align-items-center justify-content-center text-white p-5" 
-                     style={{ backgroundColor: BRAND_RED, minHeight: '450px' }}>
-                    <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>
+          
+                <Col md={6} className="d-flex flex-column align-items-center justify-content-center text-white p-4 p-md-5" 
+                     style={{ backgroundColor: BRAND_RED, minHeight: '300px' }}>
+                    <div style={{ fontSize: 'calc(2.5rem + 1.5vw)', marginBottom: '1rem' }}>
                         <FaBusAlt style={{ marginRight: '15px' }} /> 
                         <FaMapMarkerAlt />
                     </div>
-                    <h1 style={{ fontFamily: 'cursive', fontWeight: 'bold' }}>TravelSync</h1>
+                    <h1 style={{ fontFamily: 'cursive', fontWeight: 'bold', fontSize: 'calc(1.8rem + 1vw)' }}>TravelSync</h1>
                     <p className="text-white-50 mt-2 text-center">Your journey, perfectly synced.</p>
                 </Col>
 
-                {/* RIGHT SIDE */}
-                <Col md={6} className="bg-white p-5">
+                <Col md={6} className="bg-white p-4 p-md-5">
                   <h2 className="text-center fw-bold mb-4" style={{ color: BRAND_RED }}>
                     {isLogin ? 'LOGIN' : 'SIGN UP'}
                   </h2>
@@ -123,9 +97,9 @@ export default function AuthPage() {
                     )}
 
                     {isLogin && (
-                        <div className="d-flex justify-content-between small mb-4">
-                            <Form.Check type="checkbox" label="Remember Me" />
-                            <span style={{ color: BRAND_RED, cursor: 'pointer', fontWeight: '600' }}>Forgot Password?</span>
+                        <div className="d-flex justify-content-between align-items-center small mb-4">
+                            <Form.Check type="checkbox" label="Remember Me" style={{ fontSize: '0.85rem' }} />
+                            <span style={{ color: BRAND_RED, cursor: 'pointer', fontWeight: '600', fontSize: '0.85rem' }}>Forgot?</span>
                         </div>
                     )}
 
