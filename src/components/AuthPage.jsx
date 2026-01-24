@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { FaBusAlt, FaMapMarkerAlt } from 'react-icons/fa';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
 const BRAND_RED = "#D32F2F"; 
@@ -180,12 +180,13 @@ export default function AuthPage() {
         </p>
 
         {isLogin && (
-          <p
-            style={{ textAlign: "center", fontSize: "13px", fontWeight: "bold", color: "#777", cursor: "pointer" }}
+          <Link
+            style={{ textAlign: "center", fontSize: "13px", fontWeight: "bold", color: "#306fd6", cursor: "pointer" }}
             onClick={() => navigate("/bus-register")}
+            to={'/bus-register'}
           >
             Register your Bus
-          </p>
+          </Link>
         )}
       </div>
 

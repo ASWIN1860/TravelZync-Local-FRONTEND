@@ -1,14 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import {
-  Container,
-  Row,
-  Col,
-  Button,
-  Form,
-  Card,
-  InputGroup,
-  Spinner,
-} from "react-bootstrap";
+import { Container, Row, Col, Button, Form, Spinner } from "react-bootstrap";
 import {
   FaSearch,
   FaMapMarkerAlt,
@@ -18,6 +9,8 @@ import {
   FaPaperPlane,
   FaCrosshairs,
 } from "react-icons/fa";
+import mapImg from "../assets/images/TravelSyncMap.jpeg";
+import busImg from "../assets/images/busImage.png";
 
 import Header from "./Header";
 import Footer from "./Footer";
@@ -184,18 +177,194 @@ export default function Home() {
             </div>
           </Col>
 
-          <Col lg={6} className="text-center px-4">
-            <img
-              src="https://img.freepik.com/free-vector/bus-stop-concept-illustration_114360-1748.jpg?w=826"
-              alt="Bus Map"
-              className="img-fluid"
+          <Col
+            lg={6}
+            className="text-center px-4 d-flex align-items-center justify-content-center"
+          >
+            <div
+              className="premium-vibrant-container"
               style={{
-                borderRadius: "20px",
-                maxHeight: "400px",
+                position: "relative",
                 width: "100%",
-                objectFit: "cover",
+                maxWidth: "500px",
+                margin: "0 auto",
+                padding: "30px",
+                zIndex: 1,
               }}
-            />
+            >
+              {/* 1. BACKGROUND BLOBS (Blue tint added to shadows) */}
+              <div
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  width: "100%",
+                  height: "100%",
+                  zIndex: 0,
+                }}
+              >
+                {/* Primary Red Blob - still present for vibrant feel */}
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "5%",
+                    left: "-5%",
+                    width: "180px",
+                    height: "180px",
+                    background: BRAND_RED,
+                    opacity: "0.3",
+                    borderRadius: "50%",
+                    filter: "blur(60px)",
+                    animation: "moveAround 10s infinite alternate",
+                  }}
+                />
+                {/* Vibrant Yellow Blob for contrast */}
+                <div
+                  style={{
+                    position: "absolute",
+                    bottom: "5%",
+                    right: "-5%",
+                    width: "160px",
+                    height: "160px",
+                    background: "#FFEB3B",
+                    opacity: "0.25",
+                    borderRadius: "50%",
+                    filter: "blur(55px)",
+                    animation: "moveAround 8s infinite alternate-reverse",
+                  }}
+                />
+                {/* Cool Blue Blob - now more prominent for blue theme */}
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "40%",
+                    right: "20%",
+                    width: "100px",
+                    height: "100px",
+                    background: "#2196F3",
+                    opacity: "0.3",
+                    borderRadius: "50%",
+                    filter: "blur(40px)" /* Opacity increased */,
+                    animation: "moveAround 12s infinite alternate",
+                  }}
+                />
+              </div>
+
+              {/* 2. MAP CONTAINER (Vibrant Look with Blue Shadow) */}
+              <div
+                className="map-box-vibrant"
+                style={{
+                  position: "relative",
+                  border: "15px solid white",
+                  borderRadius: "35px",
+                  overflow: "hidden",
+                  backgroundColor: "white",
+                  /* BLUE SHADOW HERE */
+                  boxShadow: "0 25px 60px rgba(33, 150, 243, 0.25)", // Blue shadow
+                  zIndex: 2,
+                  transition: "all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+                }}
+              >
+                <img
+                  src={mapImg}
+                  alt="Bus Map"
+                  className="img-fluid"
+                  style={{
+                    width: "100%",
+                    height: "280px",
+                    objectFit: "cover",
+                    display: "block",
+                    filter: "saturate(2.2) contrast(1.2) brightness(1.1)",
+                  }}
+                />
+
+                {/* GOOGLE MAPS STYLE DESTINATION ICON WITH ANIMATION (Blue Shadow) */}
+                <div
+                  className="google-marker"
+                  style={{
+                    position: "absolute",
+                    top: "25%",
+                    left: "40%",
+                    transform: "translate(-50%, -100%)",
+                    zIndex: 3,
+                    color: BRAND_RED,
+                    fontSize: "55px",
+                    /* BLUE SHADOW HERE */
+                    filter: "drop-shadow(0 5px 8px rgba(33, 150, 243, 0.4))", // Blue shadow for marker
+                    animation: "markerPop 1.5s ease-out infinite alternate",
+                  }}
+                >
+                  <FaMapMarkerAlt />
+                  {/* White circle for the Google Maps pin look */}
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: "10px",
+                      left: "50%",
+                      transform: "translateX(-50%)",
+                      width: "18px",
+                      height: "18px",
+                      backgroundColor: "white",
+                      borderRadius: "50%",
+                      zIndex: 4,
+                      border: `2px solid ${BRAND_RED}`,
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* 3. BUS IMAGE (Blue Shadow) */}
+              <img
+                src={busImg}
+                alt="Bus"
+                className="floating-bus-vibrant"
+                style={{
+                  position: "absolute",
+                  width: "clamp(250px, 105%, 520px)",
+                  bottom: "-20px",
+                  right: "-40px",
+                  zIndex: 10,
+                  /* BLUE SHADOW HERE */
+                  filter: "drop-shadow(20px 20px 40px rgba(33, 150, 243, 0.5))", // Blue shadow for bus
+                  transition: "all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+                }}
+              />
+
+              {/* CSS ANIMATIONS (No change needed here, just for reference) */}
+              <style>
+                {`
+        .map-box-vibrant:hover {
+          transform: scale(1.03) rotate(-1deg);
+          /* HOVER BLUE SHADOW */
+          box-shadow: 0 35px 70px rgba(33, 150, 243, 0.35); 
+        }
+        .floating-bus-vibrant:hover {
+          transform: scale(1.1) translateX(10px) rotate(2deg);
+          /* HOVER BLUE SHADOW */
+          filter: drop-shadow(30px 30px 50px rgba(33, 150, 243, 0.6)); 
+        }
+        .google-marker:hover {
+          transform: translate(-50%, -120%) scale(1.1) rotate(5deg);
+        }
+        @keyframes markerPop {
+          0%, 100% { transform: translate(-50%, -100%) scale(1) rotate(0deg); }
+          50% { transform: translate(-50%, -130%) scale(1.1) rotate(-5deg); } 
+        }
+        @keyframes moveAround {
+          0% { transform: translate(0, 0) scale(1); }
+          50% { transform: translate(30px, 40px) scale(1.05); }
+          100% { transform: translate(0, 0) scale(1); }
+        }
+        .floating-bus-vibrant {
+          animation: smoothFloat 5s ease-in-out infinite alternate;
+        }
+        @keyframes smoothFloat {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-15px) translateX(5px); }
+        }
+      `}
+              </style>
+            </div>
           </Col>
         </Row>
       </Container>
@@ -337,17 +506,174 @@ export default function Home() {
             </div>
 
             {/* CENTER IMAGE */}
-            <div style={{ textAlign: "center" }}>
-              <img
-                src="https://img.freepik.com/free-vector/gps-navigation-concept-illustration_114360-4630.jpg?w=740"
-                alt="Map"
+            <div
+              className="premium-vibrant-section"
+              style={{
+                position: "relative",
+                width: "100%",
+                maxWidth: "550px",
+                margin: "0 auto",
+                padding: "40px",
+                zIndex: 1,
+              }}
+            >
+              {/* 1. BACKGROUND DECORATION (Multi-color & Dynamic) */}
+              <div
                 style={{
-                  maxWidth: "300px",
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
                   width: "100%",
-                  borderRadius: "15px",
-                  boxShadow: "0 5px 15px rgba(0,0,0,0.15)",
+                  height: "100%",
+                  zIndex: 0,
+                }}
+              >
+                {/* Soft Blue Glow Background */}
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "10%",
+                    left: "-10%",
+                    width: "250px",
+                    height: "250px",
+                    background: "#2196F3",
+                    opacity: "0.2",
+                    borderRadius: "50%",
+                    filter: "blur(60px)",
+                    animation: "floatSlow 8s infinite alternate",
+                  }}
+                />
+                {/* Subtle Red Glow to match Brand */}
+                <div
+                  style={{
+                    position: "absolute",
+                    bottom: "10%",
+                    right: "-5%",
+                    width: "200px",
+                    height: "200px",
+                    background: BRAND_RED,
+                    opacity: "0.15",
+                    borderRadius: "50%",
+                    filter: "blur(50px)",
+                    animation: "floatSlow 6s infinite alternate-reverse",
+                  }}
+                />
+              </div>
+
+              {/* 2. MAP CONTAINER (Vibrant with Blue Shadow) */}
+              <div
+                className="map-container-premium"
+                style={{
+                  position: "relative",
+                  border: "12px solid white",
+                  borderRadius: "35px",
+                  overflow: "hidden",
+                  backgroundColor: "white",
+                  /* PREMIUM BLUE SHADOW */
+                  boxShadow: "0 20px 50px rgba(33, 150, 243, 0.3)",
+                  zIndex: 2,
+                  transition: "all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)",
+                }}
+              >
+                <img
+                  src={mapImg}
+                  alt="Bus Map"
+                  className="img-fluid"
+                  style={{
+                    width: "100%",
+                    height: "auto",
+                    maxHeight: "400px",
+                    objectFit: "cover",
+                    display: "block",
+                    /* COLOR BOOST: Map kooduthal colorful aakan */
+                    filter: "saturate(2.2) contrast(1.2) brightness(1.1)",
+                  }}
+                />
+
+                {/* GOOGLE MAPS STYLE DESTINATION ICON */}
+                <div
+                  className="google-marker"
+                  style={{
+                    position: "absolute",
+                    top: "30%",
+                    left: "45%",
+                    transform: "translate(-50%, -100%)",
+                    zIndex: 3,
+                    color: BRAND_RED,
+                    fontSize: "50px",
+                    filter: "drop-shadow(0 5px 10px rgba(33, 150, 243, 0.4))",
+                    animation: "markerPop 1.5s ease-out infinite alternate",
+                  }}
+                >
+                  <FaMapMarkerAlt />
+                  {/* White circle for the Google Maps pin look */}
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: "10px",
+                      left: "50%",
+                      transform: "translateX(-50%)",
+                      width: "16px",
+                      height: "16px",
+                      backgroundColor: "white",
+                      borderRadius: "50%",
+                      zIndex: 4,
+                      border: `2px solid ${BRAND_RED}`,
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* 3. BUS IMAGE (Bottom and Right Overflow with Blue Shadow) */}
+              <img
+                src={busImg}
+                alt="Bus"
+                className="floating-bus-premium"
+                style={{
+                  position: "absolute",
+                  width: "clamp(200px, 95%, 480px)",
+                  right: "-10%",
+                  bottom: "-70px",
+                  zIndex: 10,
+                  /* BLUE DROP SHADOW */
+                  filter: "drop-shadow(20px 20px 40px rgba(33, 150, 243, 0.5))",
+                  transition: "all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)",
                 }}
               />
+
+              {/* CSS ANIMATIONS & HOVER EFFECTS */}
+              <style>
+                {`
+      .premium-vibrant-section:hover .map-container-premium {
+        transform: translateY(-15px) scale(1.02) rotate(-1deg);
+        box-shadow: 0 30px 70px rgba(33, 150, 243, 0.45);
+      }
+
+      .premium-vibrant-section:hover .floating-bus-premium {
+        transform: scale(1.1) translateX(15px) translateY(-10px);
+        filter: drop-shadow(30px 30px 50px rgba(33, 150, 243, 0.6));
+      }
+
+      @keyframes markerPop {
+        0%, 100% { transform: translate(-50%, -100%) scale(1); }
+        50% { transform: translate(-50%, -120%) scale(1.1); }
+      }
+
+      .floating-bus-premium {
+        animation: busIdle 4s ease-in-out infinite;
+      }
+
+      @keyframes busIdle {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-12px) rotate(1deg); }
+      }
+
+      @keyframes floatSlow {
+        0% { transform: translate(0, 0); }
+        100% { transform: translate(30px, 20px); }
+      }
+    `}
+              </style>
             </div>
 
             {/* RIGHT AI CARD */}
