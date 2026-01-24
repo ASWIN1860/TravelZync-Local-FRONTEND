@@ -1,0 +1,105 @@
+/* Prevent whole page scroll */
+html, body, #root, .main-wrapper {
+    height: 100%;
+    margin: 0;
+     
+}
+
+.main-wrapper {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Navbar height fixed */
+.custom-navbar {
+    height: 60px;
+    background: white;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 10;
+}
+
+.nav-brand {
+    display: flex;
+    align-items: center;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.nav-logo {
+    width: 50px;
+    margin-right: 10px;
+}
+
+/* Page Background - Optimized for no scroll */
+.add-routes-page {
+    background-color: #d32f2f;
+    flex: 1; /* Takes remaining height */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+}
+
+.content-container {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+/* Card Styling - Auto sizing */
+.add-route-card {
+    width: 100%;
+    max-width: 600px;
+    border-radius: 15px;
+    margin: auto;
+}
+
+.title-text {
+    font-size: 1.5rem;
+}
+
+.section-title {
+    font-size: 1.1rem;
+}
+
+/* Input Styling */
+.custom-input {
+    background-color: #f8f9fa !important;
+    border: 1px solid #dee2e6 !important;
+    padding: 0.5rem 0.7rem;
+    font-size: 0.85rem;
+}
+
+.custom-input:focus {
+    box-shadow: none !important;
+    border-color: #d32f2f !important;
+}
+
+/* Submit Button */
+.save-route-btn {
+    background-color: #d32f2f;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    transition: background-color 0.3s ease;
+}
+
+/* Mobile Adjustments */
+@media (max-width: 576px) {
+    .add-route-card {
+        max-width: 95%;
+    }
+    .card-body {
+        padding: 1.5rem !important;
+    }
+    .title-text {
+        font-size: 1.2rem;
+    }
+    .section-title {
+        font-size: 1rem;
+    }
+}

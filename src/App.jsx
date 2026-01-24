@@ -6,6 +6,7 @@ import Home from './components/Home';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import AddRoutes from './components/AddRoutes';
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
         <Route path="/bus-panel" element={<BusPanel />} /> 
         <Route path="/home" element={<Home />} />
         <Route path="/login" element={<AuthPage/>} />
+        <Route path="/addroutes" element={<AddRoutes/>} />
       </Routes>
     </BrowserRouter>
   )

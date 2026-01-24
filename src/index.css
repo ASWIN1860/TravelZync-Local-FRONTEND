@@ -1,5 +1,7 @@
 body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f5f5; }
-
+html{
+  scroll-behavior: smooth;
+}
 .auth-container {
   display: flex;
   height: 100vh;

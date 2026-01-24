@@ -41,25 +41,25 @@ export default function Header() {
           <Nav className="mx-auto fw-semibold text-center py-3 py-lg-0">
             <Link
               to={''}
-              className={`mx-2 text-decoration-none py-2 py-lg-0 ${isActive("/home") ? "text-danger" : "text-dark"}`}
+              className="mx-2 text-decoration-none py-2 py-lg-0 text-dark fw-bold"
             >
               Home
             </Link>
             <Link
               to={''}
-              className="mx-2 text-decoration-none py-2 py-lg-0 text-dark"
+              className="mx-2 text-decoration-none py-2 py-lg-0 text-dark fw-bold"
             >
               Routes
             </Link>
             <Link
               to={''}
-              className="mx-2 text-decoration-none py-2 py-lg-0 text-dark"
+              className="mx-2 text-decoration-none py-2 py-lg-0 text-dark fw-bold"
             >
               Live Tracking
             </Link>
             <Link
               to={''}
-              className="mx-2 text-decoration-none py-2 py-lg-0 text-dark"
+              className="mx-2 text-decoration-none py-2 py-lg-0 text-dark fw-bold"
             >
               Tickets
             </Link>

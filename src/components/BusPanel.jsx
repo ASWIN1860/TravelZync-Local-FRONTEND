@@ -1,6 +1,6 @@
 import React from 'react';
 import { FaBus, FaRoute, FaUser, FaSignOutAlt } from 'react-icons/fa';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import logoImg from '../assets/images/TravelSyncLogo.png';
 
 const BRAND_RED = "#D32F2F"; 
@@ -95,7 +95,7 @@ export default function BusPanel() {
       <h4>Welcome to your Admin Panel!</h4>
       <p>Your bus is successfully registered. Once approved, you can manage routes and tickets here.</p>
 
-      <button
+      <Link
         style={{
           backgroundColor: BRAND_RED,
           color: "white",
@@ -105,9 +105,11 @@ export default function BusPanel() {
           fontWeight: "bold",
           cursor: "pointer"
         }}
+        to={'/addroutes'}
+        className='text-decoration-none'
       >
         Add Route Details
-      </button>
+      </Link>
     </div>
 
   </div>
