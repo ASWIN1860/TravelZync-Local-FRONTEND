@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Container, Row, Col, Card, Form, Button } from 'react-bootstrap';
 import { FaBusAlt, FaMapMarkerAlt } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -38,80 +37,165 @@ export default function BusRegister() {
   };
 
   return (
-    <div style={{ backgroundColor: '#f5f5f5', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '15px' }}>
-      <Container>
-        <Row className="justify-content-center">
-          <Col xs={12} md={10} lg={9}>
-            <Card className="shadow-lg border-0 rounded-4 overflow-hidden">
-              <Row className="g-0">
-                
-                <Col md={5} className="d-none d-md-flex flex-column align-items-center justify-content-center text-white p-5" style={{ backgroundColor: BRAND_RED }}>
-                    <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>
-                        <FaBusAlt style={{ marginRight: '15px' }} />
-                        <FaMapMarkerAlt />
-                    </div>
-                    <h1 style={{ fontFamily: 'cursive', fontWeight: 'bold' }}>TravelSync</h1>
-                    <p className="text-white-50 mt-2 text-center">Partner with us.</p>
-                </Col>
+   <div
+  style={{
+    backgroundColor: "#f5f5f5",
+    height: "100vh",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+    padding: "15px"
+  }}
+>
+  <div style={{ width: "100%", maxWidth: "950px", maxHeight: "95vh" }}>
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        borderRadius: "20px",
+        overflow: "hidden",
+        boxShadow: "0 10px 30px rgba(0,0,0,0.15)",
+        background: "white"
+      }}
+    >
+      {/* LEFT RED PANEL (Desktop only) */}
+      <div
+        className="d-none d-md-flex"
+        style={{
+          flex: "1 1 300px",
+          backgroundColor: BRAND_RED,
+          color: "white",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "40px",
+          textAlign: "center"
+        }}
+      >
+        <div style={{ fontSize: "4rem", marginBottom: "1rem" }}>
+          <FaBusAlt style={{ marginRight: "15px" }} />
+          <FaMapMarkerAlt />
+        </div>
+        <h1 style={{ fontFamily: "cursive", fontWeight: "bold" }}>TravelSync</h1>
+        <p style={{ opacity: 0.8 }}>Partner with us.</p>
+      </div>
 
-                <Col md={7} xs={12} className="bg-white p-4 p-md-5">
-                  <div className="d-md-none text-center mb-4">
-                     <h2 className="fw-bold" style={{ color: BRAND_RED, fontFamily: 'cursive' }}>TravelSync</h2>
-                  </div>
+      {/* RIGHT FORM PANEL */}
+      <div style={{ flex: "1 1 300px", padding: "30px 35px" }}>
+        {/* Mobile Logo */}
+        <div className="d-md-none text-center mb-3">
+          <h2 style={{ color: BRAND_RED, fontFamily: "cursive", fontWeight: "bold" }}>
+            TravelSync
+          </h2>
+        </div>
 
-                  <h3 className="fw-bold mb-2 text-center text-md-start" style={{ color: BRAND_RED }}>Register your Bus</h3>
-                  
-                  <Form onSubmit={handleSubmit} className="mt-4">
-                    <Form.Group className="mb-3">
-                        <Form.Label className="fw-bold small">Username</Form.Label>
-                        <Form.Control type="text" name="username" className="rounded-pill bg-light border-0 px-3 py-2" onChange={handleChange} required />
-                    </Form.Group>
-                    
-                    <Form.Group className="mb-3">
-                        <Form.Label className="fw-bold small">Bus Name</Form.Label>
-                        <Form.Control type="text" name="busName" className="rounded-pill bg-light border-0 px-3 py-2" onChange={handleChange} required />
-                    </Form.Group>
-                    
-                    <Form.Group className="mb-3">
-                        <Form.Label className="fw-bold small">Registration Number</Form.Label>
-                        <Form.Control type="text" name="regNumber" placeholder="KL-XX-XXXX" className="rounded-pill bg-light border-0 px-3 py-2" onChange={handleChange} required />
-                    </Form.Group>
-                    
-                    <Form.Group className="mb-3">
-                        <Form.Label className="fw-bold small">Email</Form.Label>
-                        <Form.Control type="email" name="email" className="rounded-pill bg-light border-0 px-3 py-2" onChange={handleChange} required />
-                    </Form.Group>
-                    
-                    <Row>
-                        <Col xs={12} md={6}>
-                          <Form.Group className="mb-3">
-                            <Form.Label className="fw-bold small">Password</Form.Label>
-                            <Form.Control type="password" name="password" className="rounded-pill bg-light border-0 px-3 py-2" onChange={handleChange} required />
-                          </Form.Group>
-                        </Col>
-                        <Col xs={12} md={6}>
-                          <Form.Group className="mb-3">
-                            <Form.Label className="fw-bold small">Confirm Password</Form.Label>
-                            <Form.Control type="password" name="confirmPassword" className="rounded-pill bg-light border-0 px-3 py-2" onChange={handleChange} required />
-                          </Form.Group>
-                        </Col>
-                    </Row>
-                    
-                    <Button type="submit" className="w-100 rounded-pill fw-bold py-2 mt-3 shadow-sm" style={{ backgroundColor: BRAND_RED, border: 'none' }}>
-                      Register your Bus
-                    </Button>
-                  </Form>
-                  
-                  <p className="text-center mt-4 small">
-                    or <span style={{ color: BRAND_RED, cursor: 'pointer', fontWeight: 'bold' }} onClick={() => navigate('/')}>Log in</span>
-                  </p>
-                </Col>
+        <h3 style={{ color: BRAND_RED, fontWeight: "bold", marginBottom: "10px" }}>
+          Register your Bus
+        </h3>
 
-              </Row>
-            </Card>
-          </Col>
-        </Row>
-      </Container>
+        <form onSubmit={handleSubmit} style={{ marginTop: "20px" }}>
+          <div className="mb-3">
+            <label className="fw-bold small">Username</label>
+            <input
+              type="text"
+              name="username"
+              className="form-control rounded-pill bg-light border-0 px-3 py-2"
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="mb-3">
+            <label className="fw-bold small">Bus Name</label>
+            <input
+              type="text"
+              name="busName"
+              className="form-control rounded-pill bg-light border-0 px-3 py-2"
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="mb-3">
+            <label className="fw-bold small">Registration Number</label>
+            <input
+              type="text"
+              name="regNumber"
+              placeholder="KL-XX-XXXX"
+              className="form-control rounded-pill bg-light border-0 px-3 py-2"
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="mb-3">
+            <label className="fw-bold small">Email</label>
+            <input
+              type="email"
+              name="email"
+              className="form-control rounded-pill bg-light border-0 px-3 py-2"
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
+            <div style={{ flex: "1 1 200px" }}>
+              <label className="fw-bold small">Password</label>
+              <input
+                type="password"
+                name="password"
+                className="form-control rounded-pill bg-light border-0 px-3 py-2"
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div style={{ flex: "1 1 200px" }}>
+              <label className="fw-bold small">Confirm Password</label>
+              <input
+                type="password"
+                name="confirmPassword"
+                className="form-control rounded-pill bg-light border-0 px-3 py-2"
+                onChange={handleChange}
+                required
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            style={{
+              width: "100%",
+              marginTop: "20px",
+              backgroundColor: BRAND_RED,
+              border: "none",
+              color: "white",
+              padding: "10px",
+              borderRadius: "25px",
+              fontWeight: "bold",
+              boxShadow: "0 4px 10px rgba(0,0,0,0.15)"
+            }}
+          >
+            Register your Bus
+          </button>
+        </form>
+
+        <p style={{ textAlign: "center", marginTop: "15px", fontSize: "14px" }}>
+          or{" "}
+          <span
+            style={{ color: BRAND_RED, cursor: "pointer", fontWeight: "bold" }}
+            onClick={() => navigate("/")}
+          >
+            Log in
+          </span>
+        </p>
+      </div>
     </div>
+  </div>
+</div>
+
+
   );
 }

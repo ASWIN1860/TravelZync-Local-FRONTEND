@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { FaBusAlt, FaMapMarkerAlt } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { Container, Row, Col, Card, Form, Button } from 'react-bootstrap';
 
 const BRAND_RED = "#D32F2F"; 
 
@@ -48,85 +47,151 @@ export default function AuthPage() {
   };
 
   return (
-    <div style={{ backgroundColor: '#f5f5f5', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px 0' }}>
-      <Container>
-        <Row className="justify-content-center">
-          <Col xs={11} md={10} lg={9}>
-            <Card className="shadow-lg border-0 rounded-4 overflow-hidden">
-              <Row className="g-0">
-          
-                <Col md={6} className="d-flex flex-column align-items-center justify-content-center text-white p-4 p-md-5" 
-                     style={{ backgroundColor: BRAND_RED, minHeight: '300px' }}>
-                    <div style={{ fontSize: 'calc(2.5rem + 1.5vw)', marginBottom: '1rem' }}>
-                        <FaBusAlt style={{ marginRight: '15px' }} /> 
-                        <FaMapMarkerAlt />
-                    </div>
-                    <h1 style={{ fontFamily: 'cursive', fontWeight: 'bold', fontSize: 'calc(1.8rem + 1vw)' }}>TravelSync</h1>
-                    <p className="text-white-50 mt-2 text-center">Your journey, perfectly synced.</p>
-                </Col>
+    <div style={{ minHeight: "100vh", backgroundColor: "#f5f5f5", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px" }}>
+  <div style={{ width: "100%", maxWidth: "900px" }}>
+    <div style={{ display: "flex", flexWrap: "wrap", borderRadius: "20px", overflow: "hidden", boxShadow: "0 10px 30px rgba(0,0,0,0.15)" }}>
 
-                <Col md={6} className="bg-white p-4 p-md-5">
-                  <h2 className="text-center fw-bold mb-4" style={{ color: BRAND_RED }}>
-                    {isLogin ? 'LOGIN' : 'SIGN UP'}
-                  </h2>
-                  
-                  <Form onSubmit={handleSubmit}>
-                    
-                    {!isLogin && (
-                       <Form.Group className="mb-3">
-                         <Form.Label className="fw-bold small">Username</Form.Label>
-                         <Form.Control type="text" name="username" placeholder="Daniel Gallego" className="rounded-pill bg-light border-0 px-3 py-2" onChange={handleChange} required />
-                       </Form.Group>
-                    )}
+      {/* LEFT PANEL */}
+      <div
+        style={{
+          flex: "1 1 300px",
+          backgroundColor: BRAND_RED,
+          color: "white",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "40px",
+          textAlign: "center"
+        }}
+      >
+        <div style={{ fontSize: "clamp(2rem, 5vw, 3.5rem)", marginBottom: "1rem" }}>
+          <FaBusAlt style={{ marginRight: "15px" }} />
+          <FaMapMarkerAlt />
+        </div>
 
-                    <Form.Group className="mb-3">
-                      <Form.Label className="fw-bold small">Email Address</Form.Label>
-                      <Form.Control type="email" name="email" placeholder="hello@reallygreatsite.com" className="rounded-pill bg-light border-0 px-3 py-2" onChange={handleChange} required />
-                    </Form.Group>
+        <h1 style={{ fontFamily: "cursive", fontWeight: "bold", fontSize: "clamp(1.6rem, 4vw, 2.4rem)" }}>
+          TravelSync
+        </h1>
+        <p style={{ opacity: 0.8 }}>Your journey, perfectly synced.</p>
+      </div>
 
-                    <Form.Group className="mb-3">
-                      <Form.Label className="fw-bold small">Password</Form.Label>
-                      <Form.Control type="password" name="password" placeholder="********" className="rounded-pill bg-light border-0 px-3 py-2" onChange={handleChange} required />
-                    </Form.Group>
+      {/* RIGHT FORM PANEL */}
+      <div
+        style={{
+          flex: "1 1 300px",
+          backgroundColor: "white",
+          padding: "40px"
+        }}
+      >
+        <h2 style={{ textAlign: "center", color: BRAND_RED, marginBottom: "25px" }}>
+          {isLogin ? "LOGIN" : "SIGN UP"}
+        </h2>
 
-                    {!isLogin && (
-                      <Form.Group className="mb-3">
-                        <Form.Label className="fw-bold small">Confirm Password</Form.Label>
-                        <Form.Control type="password" name="confirmPassword" placeholder="********" className="rounded-pill bg-light border-0 px-3 py-2" onChange={handleChange} required />
-                      </Form.Group>
-                    )}
+        <form onSubmit={handleSubmit}>
 
-                    {isLogin && (
-                        <div className="d-flex justify-content-between align-items-center small mb-4">
-                            <Form.Check type="checkbox" label="Remember Me" style={{ fontSize: '0.85rem' }} />
-                            <span style={{ color: BRAND_RED, cursor: 'pointer', fontWeight: '600', fontSize: '0.85rem' }}>Forgot?</span>
-                        </div>
-                    )}
+          {!isLogin && (
+            <div className="mb-3">
+              <label className="fw-bold small">Username</label>
+              <input
+                type="text"
+                name="username"
+                className="form-control rounded-pill bg-light border-0 px-3 py-2"
+                placeholder="Daniel Gallego"
+                onChange={handleChange}
+                required
+              />
+            </div>
+          )}
 
-                    <Button type="submit" className="w-100 rounded-pill fw-bold py-2 mt-2" style={{ backgroundColor: BRAND_RED, border: 'none' }}>
-                      {isLogin ? 'Log in' : 'Create Account'}
-                    </Button>
-                  </Form>
+          <div className="mb-3">
+            <label className="fw-bold small">Email Address</label>
+            <input
+              type="email"
+              name="email"
+              className="form-control rounded-pill bg-light border-0 px-3 py-2"
+              placeholder="hello@reallygreatsite.com"
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-                  <p className="text-center mt-4 small">
-                    {isLogin ? "Don't have an account? " : "Already have an account? "}
-                    <span style={{ color: BRAND_RED, cursor: 'pointer', fontWeight: 'bold' }} onClick={() => setIsLogin(!isLogin)}>
-                      {isLogin ? 'Sign up' : 'Log in'}
-                    </span>
-                  </p>
-                  
-                  {isLogin && (
-                    <p className="text-center small mt-2 fw-bold text-secondary" style={{cursor: 'pointer'}} onClick={() => navigate('/bus-register')}>
-                        Register your Bus
-                    </p>
-                  )}
+          <div className="mb-3">
+            <label className="fw-bold small">Password</label>
+            <input
+              type="password"
+              name="password"
+              className="form-control rounded-pill bg-light border-0 px-3 py-2"
+              placeholder="********"
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-                </Col>
-              </Row>
-            </Card>
-          </Col>
-        </Row>
-      </Container>
+          {!isLogin && (
+            <div className="mb-3">
+              <label className="fw-bold small">Confirm Password</label>
+              <input
+                type="password"
+                name="confirmPassword"
+                className="form-control rounded-pill bg-light border-0 px-3 py-2"
+                placeholder="********"
+                onChange={handleChange}
+                required
+              />
+            </div>
+          )}
+
+          {isLogin && (
+            <div className="d-flex justify-content-between align-items-center mb-3 small">
+              <div>
+                <input type="checkbox" /> Remember Me
+              </div>
+              <span style={{ color: BRAND_RED, cursor: "pointer", fontWeight: 600 }}>
+                Forgot?
+              </span>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            style={{
+              width: "100%",
+              border: "none",
+              backgroundColor: BRAND_RED,
+              color: "white",
+              padding: "10px",
+              borderRadius: "25px",
+              fontWeight: "bold"
+            }}
+          >
+            {isLogin ? "Log in" : "Create Account"}
+          </button>
+        </form>
+
+        <p style={{ textAlign: "center", marginTop: "15px", fontSize: "14px" }}>
+          {isLogin ? "Don't have an account? " : "Already have an account? "}
+          <span
+            style={{ color: BRAND_RED, cursor: "pointer", fontWeight: "bold" }}
+            onClick={() => setIsLogin(!isLogin)}
+          >
+            {isLogin ? "Sign up" : "Log in"}
+          </span>
+        </p>
+
+        {isLogin && (
+          <p
+            style={{ textAlign: "center", fontSize: "13px", fontWeight: "bold", color: "#777", cursor: "pointer" }}
+            onClick={() => navigate("/bus-register")}
+          >
+            Register your Bus
+          </p>
+        )}
+      </div>
+
     </div>
+  </div>
+</div>
+
   );
 }
