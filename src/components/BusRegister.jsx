@@ -40,7 +40,7 @@ export default function BusRegister() {
     <div
       style={{
         backgroundColor: "#f5f5f5",
-        minHeight: "100vh", // Mobile-il content cut aavathe scroll kittan minHeight aaki
+        minHeight: "100vh",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -51,18 +51,18 @@ export default function BusRegister() {
         <div
           style={{
             display: "flex",
-            flexDirection: "row", // Desktop-il side-by-side
-            flexWrap: "wrap", // Screen size kurayumbol thazhe-maale align aakan
+            flexDirection: "row",
+            flexWrap: "wrap", 
             borderRadius: "20px",
             overflow: "hidden",
             boxShadow: "0 10px 30px rgba(0,0,0,0.15)",
             background: "white",
           }}
         >
-          {/* LEFT RED PANEL - Ippo ellayidathum kaanam */}
+          {/* LEFT RED PANEL */}
           <div
             style={{
-              flex: "1 1 350px", // Mobile-il minimum 350px width edukum
+              flex: "1 1 350px", 
               backgroundColor: BRAND_RED,
               color: "white",
               display: "flex",
@@ -71,7 +71,7 @@ export default function BusRegister() {
               justifyContent: "center",
               padding: "40px",
               textAlign: "center",
-              minHeight: "300px", // Mobile-il panel mathiyaya size-il kaanan
+              minHeight: "300px", 
             }}
           >
             <div style={{ fontSize: "4rem", marginBottom: "1rem" }}>
@@ -86,7 +86,6 @@ export default function BusRegister() {
 
           {/* RIGHT FORM PANEL */}
           <div style={{ flex: "1 1 400px", padding: "30px 35px" }}>
-            {/* Mobile Logo separate aayi ippo avashyamilla, Red panel kaanunnundallo */}
 
             <h3
               style={{

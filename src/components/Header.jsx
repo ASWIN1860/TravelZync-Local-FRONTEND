@@ -37,7 +37,7 @@ export default function Header() {
         />
 
         <Navbar.Collapse id="responsive-navbar-nav">
-          {/* Main Navigation - Mobile-il Text Center aakan text-center class add cheythu */}
+          {/* Main Navigation */}
           <Nav className="mx-auto fw-semibold text-center py-3 py-lg-0">
             <Link
               to={''}
@@ -82,11 +82,11 @@ export default function Header() {
               style={{
                 backgroundColor: BRAND_RED,
                 fontSize: "14px",
-                whiteSpace: "nowrap", // Text thazhekk varathe horizontally nirkkan
+                whiteSpace: "nowrap", 
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
-                height: "38px", // Desktop-il normal height kittan
+                height: "38px", 
                 borderRadius: "8px",
               }}
             >

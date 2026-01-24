@@ -585,7 +585,6 @@ export default function Home() {
                     maxHeight: "400px",
                     objectFit: "cover",
                     display: "block",
-                    /* COLOR BOOST: Map kooduthal colorful aakan */
                     filter: "saturate(2.2) contrast(1.2) brightness(1.1)",
                   }}
                 />
