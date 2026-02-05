@@ -1,0 +1,177 @@
+/* SearchResults.css */
+.search-results-page {
+    background-color: #f8f9fa;
+    min-height: 100vh;
+    padding-bottom: 2rem;
+    overflow-x: hidden;
+    width: 100%;
+}
+
+.search-summary-bar {
+    background-color: #212529;
+    /* bg-dark */
+    color: white;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .075);
+    /* shadow-sm */
+}
+
+.search-summary-title {
+    margin-bottom: 0;
+    font-weight: 300;
+    /* fw-light */
+}
+
+.location-text {
+    font-weight: bold;
+    color: #dc3545;
+    /* text-danger */
+}
+
+.arrow-icon {
+    margin-left: 0.5rem;
+    margin-right: 0.5rem;
+    color: #6c757d;
+    /* text-muted */
+}
+
+.bus-card {
+    border: none !important;
+    border-radius: 1rem !important;
+    /* rounded-4 */
+    box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .075) !important;
+    /* shadow-sm */
+    transition: transform 0.2s ease-in-out;
+}
+
+.bus-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, .15) !important;
+}
+
+.bus-name-title {
+    color: #333;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 0;
+}
+
+.route-id {
+    color: #6c757d;
+    font-size: 0.875em;
+}
+
+.location-display {
+    max-width: 100px;
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.journey-visual {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+}
+
+.visual-separator {
+    border-top: 2px dashed #dee2e6;
+    width: 100%;
+    position: relative;
+    top: 12px;
+}
+
+.bus-icon-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-left: 0.5rem;
+    margin-right: 0.5rem;
+    flex: 1;
+}
+
+.bus-icon {
+    color: #D32F2F;
+    background-color: white;
+    z-index: 1;
+    padding: 0 5px;
+}
+
+.live-timeline-btn {
+    background-color: #D32F2F !important;
+    border: none !important;
+    padding: 10px !important;
+    box-shadow: none !important;
+    transition: background-color 0.3s;
+}
+
+.live-timeline-btn:hover {
+    background-color: #b71c1c !important;
+}
+
+.schedule-badge {
+    color: #dc3545 !important;
+    border: 1px solid #dee2e6 !important;
+    font-weight: normal !important;
+    background-color: #f8f9fa !important;
+    /* bg-light */
+}
+
+/* Timeline Modal Styles */
+.timeline-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.timeline-line {
+    width: 2px;
+    flex-grow: 1;
+    background-color: #dee2e6;
+}
+
+/* Responsiveness */
+@media (max-width: 768px) {
+    .search-summary-title {
+        text-align: center;
+        font-size: 1.1rem;
+    }
+
+    .bus-card .card-body {
+        padding: 1rem !important;
+    }
+
+    .bus-name-title {
+        font-size: 1.1rem;
+    }
+
+    .journey-visual {
+        margin-top: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .location-display {
+        max-width: 80px;
+        /* Slightly smaller on mobile to prevent overflow */
+    }
+}
+
+@media (max-width: 576px) {
+    .search-summary-title {
+        font-size: 1rem;
+    }
+
+    .journey-visual {
+        flex-direction: row;
+        /* Keep row for the visual line, looks better */
+    }
+
+    .bus-icon-wrapper {
+        min-width: 60px;
+        /* Ensure enough space for the bus icon part */
+    }
+}

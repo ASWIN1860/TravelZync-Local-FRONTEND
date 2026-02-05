@@ -1,136 +1,220 @@
-import React from "react";
-import { Navbar, Nav, Container } from "react-bootstrap";
-import { FaSearch } from "react-icons/fa";
-import { useNavigate, Link, useLocation } from "react-router-dom";
-import logoImg from "../assets/images/TravelSyncLogo.png";
+import React, { useState, useEffect } from 'react';
+import { Navbar, Nav, Container, Button, Form, Modal, InputGroup, ListGroup } from 'react-bootstrap';
+import { FaSearch, FaMapMarkerAlt, FaUserCircle } from 'react-icons/fa';
+import { useNavigate ,Link} from 'react-router-dom';
+import { toast } from 'react-toastify'; 
+// --- NEW IMPORTS ---
+import { getSuggestionsAPI, getCurrentUserAPI } from '../api/fetchApi'; 
 
-const BRAND_RED = "#D32F2F";
+import TravelSyncLogo from '../assets/images/TravelSyncLogo.png';
+
+import './Header.css';
+
+const BRAND_RED = "#D32F2F"; 
 
 export default function Header() {
   const navigate = useNavigate();
-  const location = useLocation();
 
-  const isActive = (path) => location.pathname === path;
+  // --- STATE ---
+  const [showSearch, setShowSearch] = useState(false);
+  const [fromLoc, setFromLoc] = useState('');
+  const [toLoc, setToLoc] = useState('');
+  const [suggestions, setSuggestions] = useState([]);
+  const [activeField, setActiveField] = useState(null);
+  const [inputValue, setInputValue] = useState("");
+  
+  // --- USER STATE ---
+  const [user, setUser] = useState(null);
+
+  // --- 1. FETCH USER (On Mount) ---
+  useEffect(() => {
+    const fetchUser = async () => {
+        const token = localStorage.getItem('token');
+        if (!token) return;
+
+        try {
+            // Updated to use the generic 'me' endpoint
+            const res = await getCurrentUserAPI();
+            if (res.status === 200) {
+                setUser({ name: res.data.username });
+            } 
+        } catch (err) {
+            console.error("Session check failed:", err);
+            // Optional: If you want to auto-logout on error
+            // localStorage.clear();
+            // setUser(null);
+        }
+    };
+
+    fetchUser();
+  }, []);
+
+  // --- 2. LOGOUT FUNCTION ---
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user_name');
+    setUser(null);
+    toast.success("Logged out successfully");
+    navigate('/login');
+  };
+
+  // --- 3. DEBOUNCED SEARCH ---
+  useEffect(() => {
+    const timer = setTimeout(() => {
+        if (inputValue.length > 1) {
+            getSuggestionsAPI(inputValue)
+                .then(res => { if (res.status === 200) setSuggestions(res.data); })
+                .catch(err => console.error(err));
+        }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [inputValue]);
+
+  const handleInputChange = (value, field) => {
+    if (field === 'from') setFromLoc(value);
+    else setToLoc(value);
+    
+    setActiveField(field);
+    setInputValue(value);
+  };
+
+  const handleSelectSuggestion = (placeName) => {
+    if (activeField === 'from') setFromLoc(placeName);
+    else setToLoc(placeName);
+    setSuggestions([]); 
+    setActiveField(null);
+    setInputValue("");
+  };
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    setShowSearch(false);
+    navigate(`/tickets?from=${fromLoc}&to=${toLoc}`);
+  };
+
+  const handleShowSearch = () => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+        toast.info("🔒 Please Login to search & book tickets");
+        navigate('/login');
+        return;
+    }
+    setShowSearch(true); 
+  };
 
   return (
-    <Navbar bg="white" expand="lg" className="py-2 shadow-sm" sticky="top">
-      <Container fluid="md">
-        {/* Brand Section */}
-        <Navbar.Brand
-          as={Link}
-          to="/home"
-          className="d-flex align-items-center fw-bold"
-          style={{ fontSize: "1.5rem", color: "#333" }}
-        >
-          <img
-            src={logoImg}
-            alt="TravelSync Logo"
-            style={{ width: "60px", marginRight: "10px" }}
-          />
-          <span style={{ letterSpacing: "1px" }}>TravelSync</span>
-        </Navbar.Brand>
+    <>
+      <Navbar expand="lg" className="py-3 custom-navbar" sticky="top">
+        <Container>
+          <Navbar.Brand href="/" className="brand-wrapper">
+            <div className="brand-logo-wrapper">
+              <img src={TravelSyncLogo} alt="TravelSync logo" className="brand-logo" />
+            </div>
+            <span className="brand-text">TravelSync</span>
+          </Navbar.Brand>
+          <Navbar.Toggle aria-controls="basic-navbar-nav" />
+          <Navbar.Collapse id="basic-navbar-nav">
+            <Nav className="mx-auto fw-medium">
+              <Nav.Link href="/" className="nav-link-custom">Home</Nav.Link>
+              <Nav.Link href="#routes" className="nav-link-custom">Routes</Nav.Link>
+              <Nav.Link href="#tracking" className="nav-link-custom">Live Tracking</Nav.Link>
+              <Nav.Link className="nav-link-custom" style={{ cursor: 'pointer' }} onClick={handleShowSearch}>
+                Tickets
+              </Nav.Link>
+              <Nav.Link><Link to={'/ai'} className="nav-link-custom text-decoration-none">AI-Assistant</Link></Nav.Link>
+            </Nav>
 
-        {/* Responsive Toggle */}
-        <Navbar.Toggle
-          aria-controls="responsive-navbar-nav"
-          className="border-0 shadow-none"
-        />
-
-        <Navbar.Collapse id="responsive-navbar-nav">
-          {/* Main Navigation */}
-          <Nav className="mx-auto fw-semibold text-center py-3 py-lg-0">
-            <Link
-              to={''}
-              className="mx-2 text-decoration-none py-2 py-lg-0 text-dark fw-bold"
-            >
-              Home
-            </Link>
-            <Link
-              to={''}
-              className="mx-2 text-decoration-none py-2 py-lg-0 text-dark fw-bold"
-            >
-              Routes
-            </Link>
-            <Link
-              to={''}
-              className="mx-2 text-decoration-none py-2 py-lg-0 text-dark fw-bold"
-            >
-              Live Tracking
-            </Link>
-            <Link
-              to={''}
-              className="mx-2 text-decoration-none py-2 py-lg-0 text-dark fw-bold"
-            >
-              Tickets
-            </Link>
-          </Nav>
-
-          {/* Right Action Buttons */}
-          <div className="d-flex flex-column flex-lg-row align-items-center gap-2 gap-lg-3 mt-3 mt-lg-0 pb-3 pb-lg-0">
-            {/* Search Icon */}
-            <div className="d-flex btn btn-white bg-light border  align-items-center justify-content-center me-lg-2 mb-2 mb-lg-0">
-              <FaSearch
-                className="text-secondary"
-                style={{ cursor: "pointer", fontSize: "18px" }}
-              />
+            <div className="header-controls">
+              <FaSearch className="me-3 text-secondary header-search-icon" />
+              
+              {localStorage.getItem('token') ? (
+                <div className="d-flex align-items-center gap-3">
+                    <span className="user-badge">
+                        <FaUserCircle className="me-2 text-secondary" size={20}/> 
+                        {/* Use fetched name or fallback */}
+                        {user ? user.name : "Loading..."}
+                    </span>
+                    <Button 
+                        variant="outline-danger" 
+                        className="logout-btn btn-sm text-white" 
+                        onClick={handleLogout}
+                    >
+                        Logout
+                    </Button>
+                </div>
+              ) : (
+                <>
+                    <Button 
+                      variant="outline-light" 
+                      className="header-auth-btn header-ghost-btn me-2" 
+                      onClick={() => navigate('/login')}
+                    >
+                        Login
+                    </Button>
+                </>
+              )}
             </div>
 
-            {/* Login Button */}
-            <Link
-              to="/login"
-              className="btn text-white fw-bold w-100 w-lg-auto px-3"
-              style={{
-                backgroundColor: BRAND_RED,
-                fontSize: "14px",
-                whiteSpace: "nowrap", 
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                height: "38px", 
-                borderRadius: "8px",
-              }}
-            >
-              Login
-            </Link>
+          </Navbar.Collapse>
+        </Container>
+      </Navbar>
+      
+      {/* --- SEARCH MODAL --- */}
+      <Modal show={showSearch} onHide={() => setShowSearch(false)} centered>
+         <Modal.Header closeButton className="border-0"><Modal.Title className="fw-bold">Find Bus Tickets</Modal.Title></Modal.Header>
+         <Modal.Body className="p-4">
+            <Form onSubmit={handleSearchSubmit}>
+                
+                {/* FROM INPUT */}
+                <div className="position-relative mb-3">
+                    <InputGroup>
+                        <InputGroup.Text className="modal-input-group-text"><FaMapMarkerAlt className="text-danger"/></InputGroup.Text>
+                        <Form.Control 
+                            placeholder="From" 
+                            className="modal-input" 
+                            value={fromLoc} 
+                            onChange={(e) => handleInputChange(e.target.value, 'from')} 
+                            required 
+                        />
+                    </InputGroup>
+                    {activeField === 'from' && suggestions.length > 0 && (
+                        <ListGroup className="position-absolute w-100 shadow mt-1" style={{ zIndex: 1050, maxHeight: '200px', overflowY: 'auto' }}>
+                            {suggestions.map((p, i) => (
+                                <ListGroup.Item key={i} action onClick={() => handleSelectSuggestion(p)}>{p}</ListGroup.Item>
+                            ))}
+                        </ListGroup>
+                    )}
+                </div>
 
-            {/* Bus Register Button */}
-            <Link
-              to="/bus-register"
-              className="btn text-white fw-bold w-100 w-lg-auto px-3"
-              style={{
-                backgroundColor: BRAND_RED,
-                fontSize: "14px",
-                whiteSpace: "nowrap",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                height: "38px",
-                borderRadius: "8px",
-              }}
-            >
-              Bus Register
-            </Link>
+                <div className="text-center my-2 text-muted">↓</div>
 
-            {/* Bus Panel Button */}
-            <Link
-              to="/bus-panel"
-              className="btn text-white fw-bold w-100 w-lg-auto px-3"
-              style={{
-                backgroundColor: BRAND_RED,
-                fontSize: "14px",
-                whiteSpace: "nowrap",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                height: "38px",
-                borderRadius: "8px",
-              }}
-            >
-              Bus Panel
-            </Link>
-          </div>
-        </Navbar.Collapse>
-      </Container>
-    </Navbar>
+                {/* TO INPUT */}
+                <div className="position-relative mb-4">
+                    <InputGroup>
+                        <InputGroup.Text className="modal-input-group-text"><FaMapMarkerAlt className="text-success"/></InputGroup.Text>
+                        <Form.Control 
+                            placeholder="To" 
+                            className="modal-input" 
+                            value={toLoc} 
+                            onChange={(e) => handleInputChange(e.target.value, 'to')} 
+                            required 
+                        />
+                    </InputGroup>
+                    {activeField === 'to' && suggestions.length > 0 && (
+                        <ListGroup className="position-absolute w-100 shadow mt-1" style={{ zIndex: 1050, maxHeight: '200px', overflowY: 'auto' }}>
+                            {suggestions.map((p, i) => (
+                                <ListGroup.Item key={i} action onClick={() => handleSelectSuggestion(p)}>{p}</ListGroup.Item>
+                            ))}
+                        </ListGroup>
+                    )}
+                </div>
+
+                <Button type="submit" className="modal-search-btn">
+                    Search Buses
+                </Button>
+            </Form>
+         </Modal.Body>
+      </Modal>
+    </>
   );
 }

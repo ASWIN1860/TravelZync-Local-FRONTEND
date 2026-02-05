@@ -1,7 +1,12 @@
-body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f5f5; }
 html{
   scroll-behavior: smooth;
 }
+
+:root{
+  --brand-red: #D32F2F;
+}
+
+body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f5f5; }
 .auth-container {
   display: flex;
   height: 100vh;
@@ -20,7 +25,7 @@ html{
 }
 
 .logo-section {
-  background-color: #E63946; 
+  background-color: var(--brand-red); 
   width: 50%;
   display: flex;
   flex-direction: column;
@@ -39,7 +44,7 @@ html{
   justify-content: center;
 }
 
-.form-title { color: #E63946; font-size: 2rem; margin-bottom: 30px; text-align: center; font-weight: bold; }
+.form-title { color: var(--brand-red); font-size: 2rem; margin-bottom: 30px; text-align: center; font-weight: bold; }
 
 .input-group { margin-bottom: 15px; }
 .input-label { display: block; margin-bottom: 5px; color: #333; font-weight: 500; }
@@ -55,7 +60,7 @@ html{
 .action-btn {
   width: 100%;
   padding: 12px;
-  background-color: #E63946;
+  background-color: var(--brand-red);
   color: white;
   border: none;
   border-radius: 25px;
@@ -65,4 +70,4 @@ html{
 }
 
 .switch-text { text-align: center; margin-top: 15px; font-size: 0.9rem; }
-.link { color: #E63946; cursor: pointer; font-weight: bold; }
+.link { color: var(--brand-red); cursor: pointer; font-weight: bold; }

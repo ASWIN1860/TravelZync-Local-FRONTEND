@@ -1,105 +1,118 @@
-/* Prevent whole page scroll */
-html, body, #root, .main-wrapper {
-    height: 100%;
-    margin: 0;
-     
-}
-
-.main-wrapper {
+/* AddRoutes.css */
+/* Base (Desktop) */
+.add-route-wrapper {
+    background-color: #D32F2F;
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
+    width: 100%;
+    overflow-x: hidden;
 }
 
-/* Navbar height fixed */
-.custom-navbar {
-    height: 60px;
-    background: white;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    padding: 0 20px;
+.ar-header {
+    background-color: white;
+    box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .075);
+    padding: 1rem 1.5rem;
+    margin-bottom: 1.5rem;
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    z-index: 10;
+    align-items: center;
 }
 
-.nav-brand {
+.ar-brand {
+    font-weight: bold;
     display: flex;
     align-items: center;
-    font-weight: bold;
-    font-size: 18px;
+    font-size: 1.25rem;
 }
 
-.nav-logo {
-    width: 50px;
+.ar-brand-icon {
+    background: #D32F2F;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
     margin-right: 10px;
 }
 
-/* Page Background - Optimized for no scroll */
-.add-routes-page {
-    background-color: #d32f2f;
-    flex: 1; /* Takes remaining height */
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 10px;
+.ar-card {
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, .3) !important;
+    border: none !important;
+    border-radius: 1rem !important;
+    padding: 2rem;
+    max-width: 800px;
+    width: 95%;
+    margin: 0 auto;
 }
 
-.content-container {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-}
-
-/* Card Styling - Auto sizing */
-.add-route-card {
-    width: 100%;
-    max-width: 600px;
-    border-radius: 15px;
-    margin: auto;
-}
-
-.title-text {
-    font-size: 1.5rem;
-}
-
-.section-title {
-    font-size: 1.1rem;
-}
-
-/* Input Styling */
-.custom-input {
+.ar-input-group-text {
     background-color: #f8f9fa !important;
-    border: 1px solid #dee2e6 !important;
-    padding: 0.5rem 0.7rem;
-    font-size: 0.85rem;
+    border: none !important;
 }
 
-.custom-input:focus {
-    box-shadow: none !important;
-    border-color: #d32f2f !important;
+.ar-input {
+    background-color: #f8f9fa !important;
+    border: none !important;
 }
 
-/* Submit Button */
-.save-route-btn {
-    background-color: #d32f2f;
-    border: none;
-    border-radius: 8px;
-    font-size: 0.95rem;
-    transition: background-color 0.3s ease;
+.ar-via-box {
+    background-color: #fff3cd;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid #ffecb5;
+    word-wrap: break-word;
 }
 
-/* Mobile Adjustments */
+.ar-save-btn {
+    width: 100%;
+    border-radius: 50px !important;
+    font-weight: bold !important;
+    padding: 0.75rem !important;
+    font-size: 1.25rem !important;
+    border: none !important;
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+    .add-route-wrapper {
+        min-height: 100vh;
+        /* Ensure vertical centering logic for tablet/mobile */
+    }
+
+    .add-route-wrapper>.container {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+}
+
 @media (max-width: 576px) {
-    .add-route-card {
-        max-width: 95%;
+    .add-route-wrapper {
+        overflow-x: hidden;
     }
-    .card-body {
-        padding: 1.5rem !important;
+
+    .ar-header {
+        flex-direction: column;
+        gap: 15px;
+        align-items: center;
+        padding: 1rem;
     }
-    .title-text {
-        font-size: 1.2rem;
+
+    .ar-brand {
+        width: 100%;
+        justify-content: center;
     }
-    .section-title {
-        font-size: 1rem;
+
+    .ar-card {
+        padding: 1.5rem;
+        width: 100%;
+        border-radius: 0 !important;
+        /* Allow card to be centered or full height depending on content */
+        margin-top: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .ar-save-btn {
+        font-size: 1rem !important;
     }
 }

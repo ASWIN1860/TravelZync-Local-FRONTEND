@@ -1,57 +1,58 @@
 import React from 'react';
 import { Container, Row, Col } from 'react-bootstrap';
 import { FaBus } from 'react-icons/fa';
+import './Footer.css';
 
 const BRAND_RED = "#D32F2F"; 
 
 export default function Footer() {
   return (
-    <footer style={{ backgroundColor: BRAND_RED, color: 'white' }} className="pt-5 pb-3">
+    <footer className="footer-wrapper">
         <Container>
            <Row>
              <Col md={4} className="mb-4">
-                <div className="d-flex align-items-center mb-3 fs-4 fw-bold">
+                <div className="footer-brand">
                   <FaBus className="me-2" /> TravelSync
                 </div>
-                <p className="small opacity-75">
+                <p className="footer-text">
                   @ 2026 TravelSync. All Right Reserved <br /> privacy / Terms
                 </p>
              </Col>
              <Col md={2} className="mb-3">
-                <h6 className="fw-bold mb-3">Product</h6>
-                <ul className="list-unstyled small opacity-75" style={{ lineHeight: '2' }}>
+                <h6 className="footer-heading">Product</h6>
+                <ul className="footer-list">
                    <li>Live Tracking</li>
                    <li>ETA prediction</li>
                    <li>Tickets</li>
                 </ul>
              </Col>
              <Col md={2} className="mb-3">
-                <h6 className="fw-bold mb-3">Company</h6>
-                <ul className="list-unstyled small opacity-75" style={{ lineHeight: '2' }}>
+                <h6 className="footer-heading">Company</h6>
+                <ul className="footer-list">
                    <li>About us</li>
                    <li>Careers</li>
                    <li>Blog</li>
                 </ul>
              </Col>
              <Col md={2} className="mb-3">
-                <h6 className="fw-bold mb-3">Support</h6>
-                <ul className="list-unstyled small opacity-75" style={{ lineHeight: '2' }}>
+                <h6 className="footer-heading">Support</h6>
+                <ul className="footer-list">
                    <li>Help Center</li>
                    <li>FAQs</li>
                    <li>Contact us</li>
                 </ul>
              </Col>
              <Col md={2} className="mb-3">
-                <h6 className="fw-bold mb-3">Legal</h6>
-                <ul className="list-unstyled small opacity-75" style={{ lineHeight: '2' }}>
+                <h6 className="footer-heading">Legal</h6>
+                <ul className="footer-list">
                    <li>Privacy Policy</li>
                    <li>Terms of service</li>
                    <li>Cookies policy</li>
                 </ul>
              </Col>
            </Row>
-           <hr className="opacity-50" />
-           <div className="text-center small opacity-50 d-flex justify-content-between">
+           <hr className="footer-divider" />
+           <div className="footer-bottom">
               <span></span>
               <span>privacy 2 | Terms</span>
            </div>
