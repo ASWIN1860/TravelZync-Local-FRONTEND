@@ -49,4 +49,12 @@ export const initiatePaymentAPI = (amount) => api.post('/api/bookings/initiate-p
 export const verifyPaymentAPI = (data) => api.post('/api/bookings/verify-payment/', data);
 export const verifyTicketAPI = (ticketId) => api.post('/api/bookings/verify/', { ticket_id: ticketId });
 
+// CHATBOT
+
+export const chatBotAPI = (question, language = "en") =>
+  api.post('/api/chatbot/chat/', {
+    question,
+    language
+  });
+  
 export default api;
