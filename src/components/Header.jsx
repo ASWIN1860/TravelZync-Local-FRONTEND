@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Navbar, Nav, Container, Button, Form, Modal, InputGroup, ListGroup } from 'react-bootstrap';
-import { FaSearch, FaMapMarkerAlt, FaUserCircle } from 'react-icons/fa';
+import { FaMapMarkerAlt, FaUserCircle } from 'react-icons/fa';
 import { useNavigate ,Link} from 'react-router-dom';
 import { toast } from 'react-toastify'; 
 // --- NEW IMPORTS ---
@@ -110,7 +110,7 @@ export default function Header() {
             <div className="brand-logo-wrapper">
               <img src={TravelSyncLogo} alt="TravelSync logo" className="brand-logo" />
             </div>
-            <span className="brand-text">TravelSync</span>
+            <span className="brand-text text-white">TravelSync</span>
           </Navbar.Brand>
           <Navbar.Toggle aria-controls="basic-navbar-nav" />
           <Navbar.Collapse id="basic-navbar-nav">
@@ -125,18 +125,16 @@ export default function Header() {
             </Nav>
 
             <div className="header-controls">
-              <FaSearch className="me-3 text-secondary header-search-icon" />
-              
               {localStorage.getItem('token') ? (
                 <div className="d-flex align-items-center gap-3">
-                    <span className="user-badge">
-                        <FaUserCircle className="me-2 text-secondary" size={20}/> 
+                    <span className="user-badge ">
+                        <FaUserCircle className="me-2 text-white" size={20}/> 
                         {/* Use fetched name or fallback */}
                         {user ? user.name : "Loading..."}
                     </span>
                     <Button 
-                        variant="outline-danger" 
-                        className="logout-btn btn-sm text-white" 
+                        variant="outline-dark" 
+                        className="logout-btn btn-sm bg-white" 
                         onClick={handleLogout}
                     >
                         Logout
