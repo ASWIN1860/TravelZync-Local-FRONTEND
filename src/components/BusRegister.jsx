@@ -97,6 +97,17 @@ export default function BusRegister() {
                         <Form.Label className="fw-bold small">Registration Number</Form.Label>
                         <Form.Control type="text" name="regNumber" placeholder="KL-XX-XXXX" className="bus-reg-input" onChange={handleChange} required />
                     </Form.Group>
+                    
+                    {/* Dummy Via Button */}
+                    <Form.Group className="mb-3">
+                        <Form.Label className="fw-bold small">Route Vias</Form.Label>
+                        <div>
+                            <Button variant="outline-primary" size="sm" type="button" className="rounded-pill px-3" onClick={() => toast.info("Feature coming soon!")}>
+                                + Add Via Route
+                            </Button>
+                        </div>
+                    </Form.Group>
+
                     <Form.Group className="mb-3">
                         <Form.Label className="fw-bold small">Email</Form.Label>
                         <Form.Control type="email" name="email" className="bus-reg-input" onChange={handleChange} required />

@@ -1,120 +1,213 @@
-/* TicketPages.css */
-/* Base (Desktop) */
-.ticket-page-wrapper {
-    background-color: #f8f9fa;
+:root {
+    --brand-red: #D32F2F;
+    --bg-gray: #f8f9fa;
+    --dark: #212529;
+}
+
+.ticket-page-root {
+    background-color: var(--bg-gray);
     min-height: 100vh;
-    width: 100%;
-    overflow-x: hidden;
+    font-family: sans-serif;
 }
 
-.ticket-header-strip {
-    background-color: #212529;
+.custom-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 15px;
+    width: 100%;
+}
+
+/* Header Strip */
+.ticket-summary-bar {
+    background: var(--dark);
     color: white;
-    padding-top: 1.5rem;
-    padding-bottom: 1.5rem;
-    box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .075);
+    padding: 20px 0;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
 }
 
-.ticket-header-strip h4 {
-    font-size: 1.25rem;
-    word-break: break-word;
+.summary-text { margin: 0; font-weight: 300; }
+.loc-hl { color: #ff5252; font-weight: bold; }
+
+/* Main Content */
+.main-content { padding: 40px 15px; }
+
+.bus-cards-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
 
-.booking-btn {
+.bus-ticket-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    overflow: hidden;
+}
+
+.bus-card-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 25px;
+}
+
+.bus-name { margin: 0 0 5px 0; font-weight: bold; }
+
+.via-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+}
+.direct { background: #eee; }
+.has-via { background: #fff3cd; color: #856404; }
+
+/* Route Visual */
+.bus-route-visual {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    padding: 0 40px;
+}
+
+.route-node { min-width: 100px; }
+.node-city { font-weight: bold; font-size: 1.1rem; }
+.node-time { color: #777; }
+.route-arrow { color: #bbb; font-size: 1.2rem; }
+
+/* Buttons */
+.book-now-btn {
+    background: var(--brand-red);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 30px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 160px;
+    justify-content: center;
+}
+
+.book-now-btn.disabled {
+    background: #e0e0e0;
+    color: #888;
+    cursor: not-allowed;
+}
+
+/* Modal Styling */
+.modal-overlay {
+    position: fixed;
+    top:0; left:0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    padding: 15px;
+}
+
+.modal-box {
+    background: white;
     width: 100%;
-    border-radius: 50px !important;
-    font-weight: bold !important;
-    padding-top: 0.5rem !important;
-    padding-bottom: 0.5rem !important;
-    box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .075);
+    max-width: 600px;
+    border-radius: 15px;
+    overflow: hidden;
 }
 
-.generated-ticket-card {
-    border: none !important;
-    box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .075) !important;
-    background-color: #f8f9fa;
-    display: inline-block;
-    padding: 1.5rem;
-    margin-left: auto;
-    margin-right: auto;
-    max-width: 400px;
-    width: 100%;
+.modal-header-custom {
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #eee;
 }
 
-/* Modal Responsive Tweaks */
-.modal-dialog {
-    margin: 10px;
-    max-width: 800px;
+.close-x { background: none; border: none; font-size: 2rem; cursor: pointer; }
+
+.modal-body-custom { padding: 25px; }
+
+.input-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 25px;
 }
 
-@media (min-width: 576px) {
-    .modal-dialog {
-        margin: 1.75rem auto;
-    }
+.input-group label { display: block; font-weight: bold; margin-bottom: 8px; font-size: 0.9rem; }
+.input-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; }
+
+.fare-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 12px;
 }
 
-/* Responsive */
-@media (max-width: 991px) {
-    .ticket-page-wrapper {
-        overflow-x: hidden;
-        display: flex;
-        flex-direction: column;
-    }
+.price-tag { font-size: 1.8rem; font-weight: bold; color: #28a745; }
 
-    /* Vertical Center */
-    .ticket-page-wrapper>.container {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-    }
+.pay-btn {
+    background: #28a745;
+    color: white;
+    border: none;
+    padding: 12px 40px;
+    border-radius: 30px;
+    font-weight: bold;
+    cursor: pointer;
+}
 
-    /* Stack elements in the bus card */
-    .card .row {
+/* Success Ticket Area */
+.success-icon { font-size: 4rem; color: #28a745; margin-bottom: 15px; }
+.final-ticket {
+    background: #fdfdfd;
+    border: 1px dashed #ccc;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 20px 0;
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.ticket-details { text-align: left; flex: 1; }
+.modal-actions { display: flex; gap: 10px; justify-content: center; }
+.btn-outline { border: 1px solid #333; padding: 10px 20px; border-radius: 5px; cursor: pointer; background: none; }
+.btn-danger { background: var(--brand-red); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+
+/* Center Loader */
+.center-loader { display: flex; justify-content: center; padding: 50px; }
+.loader-ring {
+    width: 40px; height: 40px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid var(--brand-red);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+/* Responsiveness */
+@media (max-width: 768px) {
+    .bus-card-main {
         flex-direction: column;
         text-align: center;
+        gap: 20px;
     }
 
-    .card .col-md-3,
-    .card .col-md-6 {
-        width: 100%;
-        margin-bottom: 1rem;
-    }
-
-    .text-end,
-    .text-start {
-        text-align: center !important;
-    }
-
-    /* Stack from/to in center column */
-    .d-flex.justify-content-between.align-items-center.px-4 {
+    .bus-route-visual {
         flex-direction: column;
-        gap: 15px;
-    }
-}
-
-@media (max-width: 576px) {
-    .ticket-header-strip h4 {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 5px;
-        font-size: 1rem;
+        gap: 10px;
+        padding: 0;
     }
 
-    /* Modal inputs stack */
-    .modal-body .row .col-md-6 {
-        width: 100%;
-        margin-bottom: 15px;
-    }
-
-    .bg-light.p-3.rounded-3.mt-3.d-flex {
-        flex-direction: column;
-        gap: 15px;
-        text-align: center;
-    }
-
-    .bg-light.p-3.rounded-3.mt-3.d-flex button {
-        width: 100%;
-    }
+    .route-arrow { transform: rotate(90deg); margin: 10px 0; }
+    .input-grid { grid-template-columns: 1fr; }
+    .fare-footer { flex-direction: column; gap: 15px; }
+    .pay-btn { width: 100%; }
+    .final-ticket { flex-direction: column; text-align: center; }
+    .ticket-details { text-align: center; }
 }

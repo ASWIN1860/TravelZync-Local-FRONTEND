@@ -1,10 +1,15 @@
 /* Header.css */
+body{
+    padding-top: 85px;
+}
 .custom-navbar {
     background: var(--brand-red);
     box-shadow: 0 16px 30px rgba(15, 23, 42, 0.18);
     width: 100%;
+    position: fixed;
     backdrop-filter: blur(20px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    height: 85px;
 }
 
 .brand-wrapper {
@@ -32,7 +37,7 @@
 }
 
 .brand-text {
-    font-weight: 600;
+    font-weight: 700;
     font-size: 1.4rem;
     color: #111111;
 }
@@ -73,7 +78,7 @@
 }
 
 .header-auth-btn {
-    min-width: 110px;
+    border-radius: 10px;
     padding: 0.45rem 1.4rem !important;
     font-size: 0.9rem !important;
 }
@@ -99,7 +104,7 @@
 }
 
 .header-ghost-btn {
-    background: #ffffff !important;
+    background: #e13131 !important;
     border-color: rgba(255, 255, 255, 0.8) !important;
     color: #fbf2f2 !important;
 }
@@ -123,6 +128,7 @@
     font-weight: 600;
     color: rgba(255, 255, 255, 0.92);
     font-size: 0.9rem;
+    font-family:cursive;
 }
 
 .header-controls {

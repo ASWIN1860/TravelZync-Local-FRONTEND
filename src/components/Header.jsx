@@ -104,7 +104,7 @@ export default function Header() {
 
   return (
     <>
-      <Navbar expand="lg" className="py-3 custom-navbar" sticky="top">
+      <Navbar expand="lg" className="py-3 custom-navbar" sticky="top" variant="dark">
         <Container>
           <Navbar.Brand href="/" className="brand-wrapper">
             <div className="brand-logo-wrapper">
@@ -121,20 +121,20 @@ export default function Header() {
               <Nav.Link className="nav-link-custom" style={{ cursor: 'pointer' }} onClick={handleShowSearch}>
                 Tickets
               </Nav.Link>
-              <Nav.Link><Link to={'/ai'} className="nav-link-custom text-decoration-none">AI-Assistant</Link></Nav.Link>
+              <Nav.Link><Link to={'/chatbot'} className="nav-link-custom text-decoration-none">AI-Assistant</Link></Nav.Link>
             </Nav>
 
             <div className="header-controls">
               {localStorage.getItem('token') ? (
                 <div className="d-flex align-items-center gap-3">
-                    <span className="user-badge ">
-                        <FaUserCircle className="me-2 text-white" size={20}/> 
+                    <span className="user-badge  fw-bold">
+                        <FaUserCircle className="me-2 text-white " size={20}/> 
                         {/* Use fetched name or fallback */}
                         {user ? user.name : "Loading..."}
                     </span>
                     <Button 
-                        variant="outline-dark" 
-                        className="logout-btn btn-sm bg-white" 
+                        variant="outline-light" 
+                        className="logout-btn btn-sm" 
                         onClick={handleLogout}
                     >
                         Logout
@@ -144,7 +144,7 @@ export default function Header() {
                 <>
                     <Button 
                       variant="outline-light" 
-                      className="header-auth-btn header-ghost-btn me-2" 
+                      className="header-auth-btn header-ghost-btn fw-bold me-2 " 
                       onClick={() => navigate('/login')}
                     >
                         Login

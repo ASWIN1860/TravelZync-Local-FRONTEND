@@ -1,6 +1,9 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { chatBotAPI } from "../api/fetchApi";
+import { GoDotFill } from "react-icons/go";
 import "./Chatbot.css";
+import { IoArrowBackCircleSharp } from "react-icons/io5";
+import { Link } from "react-router-dom";
 
 const Chatbot = () => {
   const [messages, setMessages] = useState([
@@ -8,44 +11,41 @@ const Chatbot = () => {
   ]);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  
+  // മെസ്സേജ് വരുമ്പോൾ ഓട്ടോമാറ്റിക് ആയി താഴേക്ക് സ്ക്രോൾ ചെയ്യാൻ
+  const chatEndRef = useRef(null);
+  const scrollToBottom = () => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
 
   const sendMessage = async () => {
     if (!input.trim() || isTyping) return;
 
     const userMessage = input;
-
-    // 1️⃣ Show user message
     setMessages((prev) => [...prev, { sender: "user", text: userMessage }]);
     setInput("");
-
-    // 2️⃣ Show typing indicator
     setIsTyping(true);
-    setMessages((prev) => [
-      ...prev,
-      { sender: "bot", text: "Typing…" },
-    ]);
+
+    // Typing ഇൻഡിക്കേറ്റർ താൽക്കാലികമായി ചേർക്കുന്നു
+    setMessages((prev) => [...prev, { sender: "bot", text: "Typing..." }]);
 
     try {
       const response = await chatBotAPI(userMessage);
-
-      // 3️⃣ Replace typing indicator with actual reply
       setMessages((prev) => {
         const updated = [...prev];
-        updated.pop(); // remove "Typing…"
-        return [
-          ...updated,
-          { sender: "bot", text: response.data.answer },
-        ];
+        updated.pop(); // "Typing..." മാറ്റുന്നു
+        return [...updated, { sender: "bot", text: response.data.answer }];
       });
     } catch (error) {
       console.error(error);
       setMessages((prev) => {
         const updated = [...prev];
         updated.pop();
-        return [
-          ...updated,
-          { sender: "bot", text: "⚠️ Server error" },
-        ];
+        return [...updated, { sender: "bot", text: "⚠️ Server error. Try again." }];
       });
     } finally {
       setIsTyping(false);
@@ -53,33 +53,61 @@ const Chatbot = () => {
   };
 
   return (
-    <div className="chat-wrapper">
-      <div className="chat-container">
-        <div className="chat-header">🤖 TravelSync AI</div>
+    <>
+    <div className="chat-page-wrapper">
+      <div className="chat-card">
+        {/* Header Section */}
+        <div className="chat-header-new">
+          <div className="header-info">
+            <span className="bot-icon">🤖</span>
+            <div>
+              <div className="bot-name">TravelSync AI</div>
+              <div className="status-indicator">
+                online <GoDotFill className="dot-green" />
+              </div>
+            </div>
+            <div className="ms-auto">
+              <Link to={'/'}><IoArrowBackCircleSharp style={{color:'#D32F2F',fontSize:'25px',}}/></Link>
+            </div>
+          </div>
+        </div>
+        
 
-        <div className="chat-body">
+        {/* Chat Messages Area */}
+        <div className="chat-content">
           {messages.map((msg, i) => (
-            <div key={i} className={`message ${msg.sender}`}>
-              {msg.text}
+            <div key={i} className={`chat-bubble-wrapper ${msg.sender}`}>
+              <div className={`chat-bubble ${msg.sender}`}>
+                {msg.text}
+              </div>
             </div>
           ))}
+          <div ref={chatEndRef} />
         </div>
 
-        <div className="chat-footer">
+        {/* Footer Input Section */}
+        <div className="chat-input-area">
           <input
+            type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-            placeholder="Ask in English or Malayalam"
+            placeholder="Type in English or Malayalam..."
             disabled={isTyping}
           />
-          <button onClick={sendMessage} disabled={isTyping}>
+          <button 
+            className="send-btn" 
+            onClick={sendMessage} 
+            disabled={isTyping || !input.trim()}
+          >
             Send
           </button>
         </div>
       </div>
     </div>
+    </>
   );
 };
+
 
 export default Chatbot;

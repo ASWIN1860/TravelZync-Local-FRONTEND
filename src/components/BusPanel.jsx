@@ -178,7 +178,7 @@ export default function BusPanel() {
                                     {route.trips.map((trip, idx) => (
                                         <Badge key={idx} bg="light" text="dark" className="border px-3 py-2 rounded-pill fw-normal">
                                             <FaClock className="text-danger me-2" />
-                                            {trip.start_time.slice(0,5)} - {trip.end_time.slice(0,5)}
+                                            {trip.start_time?.slice(0,5)} - {trip.end_time?.slice(0,5)}
                                         </Badge>
                                     ))}
                                 </td>

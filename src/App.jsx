@@ -3,6 +3,7 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { FaRobot } from "react-icons/fa6";
+import { Link } from 'react-router-dom';
 
 
 // IMPORTS
@@ -14,7 +15,7 @@ import AddBusRoutes from './components/AddRoutes';
 import SearchResults from './components/SearchResults';
 import TicketPages from './components/TicketPages';
 import BusTickets from './components/BusTickets'; 
-import AiChatbot from './components/AiChatbot';
+import ChatBoat from './components/ChatBoat';
 
 function App() {
   return (
@@ -36,13 +37,13 @@ function App() {
         <Route path="/search-results" element={<SearchResults />} />
         <Route path="/tickets" element={<TicketPages />} />
         <Route path="/bus-tickets" element={<BusTickets />} />
-        <Route path="/ai" element={<AiChatbot/>} />
+        <Route path="/chatbot" element={<ChatBoat/>} />
         
       </Routes>
     </BrowserRouter>
-      <div className='bg-warning' style={{}}>
-        <FaRobot  size={'40px'} color='red' style={{position:'fixed',left:'96%',top:'50%',zIndex:'9' }}/>
-      </div>
+      {/* <div className='bg-warning' style={{}}>
+        <FaRobot  size={'40px'} color='red' style={{position:'fixed',left:'94%',top:'50%',zIndex:'9' }}/>
+      </div> */}
 
     </>
     

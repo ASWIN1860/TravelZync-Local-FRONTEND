@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { FaBusAlt, FaMapMarkerAlt } from 'react-icons/fa';
+import { useState, useEffect } from 'react';
+import { FaBusAlt, FaMapMarkerAlt, FaEye, FaEyeSlash } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { Container, Row, Col, Card, Form, Button } from 'react-bootstrap';
+import { Container, Row, Col, Card, Form, Button, InputGroup } from 'react-bootstrap';
 
 // IMPORT API FUNCTIONS
 import { loginAPI, registerAPI } from '../api/fetchApi';
@@ -22,9 +22,28 @@ export default function AuthPage() {
     password: '',
     confirmPassword: '' 
   });
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
+
+  // --- Load Remembered Email ---
+  useEffect(() => {
+    const remembered = localStorage.getItem('rememberedEmail');
+    if (remembered) {
+        setFormData(prev => ({ ...prev, email: remembered }));
+        setRememberMe(true);
+    }
+  }, []);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleForgotPassword = () => {
+    if (!formData.email) {
+        toast.warning("Please enter your email first.");
+        return;
+    }
+    toast.info(`Password reset link sent to ${formData.email} (Mock)`);
   };
 
   const handleSubmit = async (e) => {
@@ -34,6 +53,13 @@ export default function AuthPage() {
     if (!isLogin && formData.password !== formData.confirmPassword) {
         toast.error("Passwords do not match!");
         return;
+    }
+
+    // Remember Me Logic
+    if (isLogin && rememberMe) {
+        localStorage.setItem('rememberedEmail', formData.email);
+    } else {
+        localStorage.removeItem('rememberedEmail');
     }
 
     try {
@@ -55,11 +81,10 @@ export default function AuthPage() {
               localStorage.setItem('token', data.token);
               if (data.role) localStorage.setItem('role', data.role);
               
-              // --- ONLY CHANGE: Save User Name for Header ---
-              // Uses data.username from backend, or falls back to the form input
-              localStorage.setItem('user_name', data.username || formData.username);
-              // ----------------------------------------------
-              
+              // Correctly access username from nesting if it exists, or fallback to formData
+              const nameToStore = data.user?.username || data.username || formData.username;
+              localStorage.setItem('user_name', nameToStore);
+
               toast.success(isLogin ? "Welcome back!" : "Account created successfully!");
               
               // Dynamic Redirect
@@ -72,17 +97,15 @@ export default function AuthPage() {
               }, 1500);
           }
       } else {
-          // 4. Handle API Errors
-          if (result.response && result.response.data) {
-              toast.error(result.response.data.error || "Request failed.");
-          } else {
-              toast.error("Network Error or Server Unreachable.");
-          }
+          // This block is for non-200/201 success codes if axios doesn't throw
+          toast.error("Request failed with status: " + result.status);
       }
       
     } catch (error) {
-      console.error("Unexpected Error:", error);
-      toast.error("An unexpected error occurred.");
+      console.error("Login Error:", error);
+      // Handle Axios Error specifically to show backend message
+      const errorMsg = error.response?.data?.error || error.response?.data?.message || "An unexpected error occurred.";
+      toast.error(typeof errorMsg === 'object' ? JSON.stringify(errorMsg) : errorMsg);
     }
   };
 
@@ -121,25 +144,46 @@ export default function AuthPage() {
 
                     <Form.Group className="mb-3">
                       <Form.Label className="fw-bold small">Email Address</Form.Label>
-                      <Form.Control type="email" name="email" placeholder="hello@reallygreatsite.com" className="auth-input" onChange={handleChange} required />
+                      <Form.Control type="email" name="email" value={formData.email} placeholder="hello@reallygreatsite.com" className="auth-input" onChange={handleChange} required />
                     </Form.Group>
 
                     <Form.Group className="mb-3">
                       <Form.Label className="fw-bold small">Password</Form.Label>
-                      <Form.Control type="password" name="password" placeholder="********" className="auth-input" onChange={handleChange} required />
+                      <InputGroup>
+                        <Form.Control 
+                            type={showPassword ? "text" : "password"} 
+                            name="password" 
+                            placeholder="********" 
+                            className="auth-input" 
+                            onChange={handleChange} 
+                            required 
+                            style={{borderTopRightRadius: 0, borderBottomRightRadius: 0}}
+                        />
+                        <InputGroup.Text 
+                            onClick={() => setShowPassword(!showPassword)} 
+                            style={{ cursor: 'pointer', background: '#f8f9fa', border: 'none', borderTopRightRadius: '50px', borderBottomRightRadius: '50px' }}
+                        >
+                            {showPassword ? <FaEyeSlash /> : <FaEye />}
+                        </InputGroup.Text>
+                      </InputGroup>
                     </Form.Group>
 
                     {!isLogin && (
                       <Form.Group className="mb-3">
                         <Form.Label className="fw-bold small">Confirm Password</Form.Label>
-                        <Form.Control type="password" name="confirmPassword" placeholder="********" className="auth-input" onChange={handleChange} required />
+                        <Form.Control type="password" name="confirmPassword" placeholder="********" className="auth-input" onChange={handleChange} required  />
                       </Form.Group>
                     )}
 
                     {isLogin && (
                         <div className="d-flex justify-content-between small mb-4">
-                            <Form.Check type="checkbox" label="Remember Me" />
-                            <span className="auth-link">Forgot Password?</span>
+                            <Form.Check 
+                                type="checkbox" 
+                                label="Remember Me" 
+                                checked={rememberMe}
+                                onChange={(e) => setRememberMe(e.target.checked)}
+                            />
+                            <span className="auth-link" onClick={handleForgotPassword}>Forgot Password?</span>
                         </div>
                     )}
 
