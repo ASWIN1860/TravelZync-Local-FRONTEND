@@ -1,6 +1,6 @@
 import React from 'react';
 import { Container, Row, Col } from 'react-bootstrap';
-import { FaBus } from 'react-icons/fa';
+import { FaBus } from "react-icons/fa6";
 import './Footer.css';
 
 const BRAND_RED = "#D32F2F"; 

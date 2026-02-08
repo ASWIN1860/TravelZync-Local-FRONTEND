@@ -4,6 +4,8 @@ import { GoDotFill } from "react-icons/go";
 import "./Chatbot.css";
 import { IoArrowBackCircleSharp } from "react-icons/io5";
 import { Link } from "react-router-dom";
+import botImg from '../assets/images/ChatBotIcon.png'
+
 
 const Chatbot = () => {
   const [messages, setMessages] = useState([
@@ -12,7 +14,7 @@ const Chatbot = () => {
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   
-  // മെസ്സേജ് വരുമ്പോൾ ഓട്ടോമാറ്റിക് ആയി താഴേക്ക് സ്ക്രോൾ ചെയ്യാൻ
+
   const chatEndRef = useRef(null);
   const scrollToBottom = () => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -30,14 +32,13 @@ const Chatbot = () => {
     setInput("");
     setIsTyping(true);
 
-    // Typing ഇൻഡിക്കേറ്റർ താൽക്കാലികമായി ചേർക്കുന്നു
     setMessages((prev) => [...prev, { sender: "bot", text: "Typing..." }]);
 
     try {
       const response = await chatBotAPI(userMessage);
       setMessages((prev) => {
         const updated = [...prev];
-        updated.pop(); // "Typing..." മാറ്റുന്നു
+        updated.pop(); // "Typing..." 
         return [...updated, { sender: "bot", text: response.data.answer }];
       });
     } catch (error) {
@@ -59,7 +60,9 @@ const Chatbot = () => {
         {/* Header Section */}
         <div className="chat-header-new">
           <div className="header-info">
-            <span className="bot-icon">🤖</span>
+            <span className="bot-icon">
+              <img src={botImg} alt="Bot"  style={{height:'38px',width:'38px'}}/>
+              </span>
             <div>
               <div className="bot-name">TravelSync AI</div>
               <div className="status-indicator">
@@ -67,7 +70,7 @@ const Chatbot = () => {
               </div>
             </div>
             <div className="ms-auto">
-              <Link to={'/'}><IoArrowBackCircleSharp style={{color:'#D32F2F',fontSize:'25px',}}/></Link>
+              <Link to={'/'}><IoArrowBackCircleSharp style={{color:'#D32F2F',fontSize:'30px',}}/></Link>
             </div>
           </div>
         </div>
@@ -77,6 +80,9 @@ const Chatbot = () => {
         <div className="chat-content">
           {messages.map((msg, i) => (
             <div key={i} className={`chat-bubble-wrapper ${msg.sender}`}>
+              {msg.sender === "bot" && (
+                <img src={botImg} alt="Bot" className="chat-avatar"/>
+              )}
               <div className={`chat-bubble ${msg.sender}`}>
                 {msg.text}
               </div>

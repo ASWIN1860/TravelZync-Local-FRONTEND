@@ -82,7 +82,7 @@
     display: flex;
     align-items: center;
     position: relative;
-    gap: 6px;
+    gap: 10px;
 }
 
 .search-input {

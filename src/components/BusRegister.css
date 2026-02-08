@@ -6,9 +6,16 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 10px;
     width: 100%;
     overflow-x: hidden;
+}
+
+@media (min-width: 992px) {
+    .bus-reg-wrapper {
+        height: 100vh;
+        overflow: hidden;
+    }
 }
 
 .bus-reg-card {
@@ -25,20 +32,19 @@
     align-items: center;
     justify-content: center;
     color: white;
-    padding: 3rem;
+    padding: 2rem;
     height: 100%;
-    min-height: 300px;
 }
 
 .bus-reg-form-section {
     background-color: white;
-    padding: 3rem;
-    padding-top: 2rem;
+    padding: 2rem;
+    padding-top: 1.5rem;
 }
 
 .bus-reg-title {
     font-weight: bold;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.25rem;
     color: #D32F2F;
     text-align: center;
 }
@@ -49,17 +55,19 @@
     border: none !important;
     padding-left: 1rem !important;
     padding-right: 1rem !important;
+    height: 38px !important;
+    /* Slightly smaller inputs */
 }
 
 .bus-reg-btn {
     width: 100%;
     border-radius: 50px !important;
     font-weight: bold !important;
-    padding-top: 0.5rem !important;
-    padding-bottom: 0.5rem !important;
+    padding-top: 0.4rem !important;
+    padding-bottom: 0.4rem !important;
     background-color: #D32F2F !important;
     border: none !important;
-    margin-top: 1rem;
+    margin-top: 0.5rem;
 }
 
 /* Responsiveness */

@@ -144,7 +144,7 @@ export default function AuthPage() {
 
                     <Form.Group className="mb-3">
                       <Form.Label className="fw-bold small">Email Address</Form.Label>
-                      <Form.Control type="email" name="email" value={formData.email} placeholder="hello@reallygreatsite.com" className="auth-input" onChange={handleChange} required />
+                      <Form.Control type="email" name="email" value={formData.email} placeholder="john@gmail.com" className="auth-input" onChange={handleChange} required />
                     </Form.Group>
 
                     <Form.Group className="mb-3">

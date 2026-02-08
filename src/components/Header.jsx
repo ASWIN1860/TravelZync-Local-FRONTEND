@@ -116,7 +116,7 @@ export default function Header() {
           <Navbar.Collapse id="basic-navbar-nav">
             <Nav className="mx-auto fw-medium">
               <Nav.Link href="/" className="nav-link-custom">Home</Nav.Link>
-              <Nav.Link href="#routes" className="nav-link-custom">Routes</Nav.Link>
+              {/* <Nav.Link href="#routes" className="nav-link-custom">Routes</Nav.Link> */}
               <Nav.Link href="#tracking" className="nav-link-custom">Live Tracking</Nav.Link>
               <Nav.Link className="nav-link-custom" style={{ cursor: 'pointer' }} onClick={handleShowSearch}>
                 Tickets
@@ -127,8 +127,8 @@ export default function Header() {
             <div className="header-controls">
               {localStorage.getItem('token') ? (
                 <div className="d-flex align-items-center gap-3">
-                    <span className="user-badge  fw-bold">
-                        <FaUserCircle className="me-2 text-white " size={20}/> 
+                    <span className="user-badge  fw-bold pe-2">
+                        <FaUserCircle className="me-1 text-white " size={23}/> 
                         {/* Use fetched name or fallback */}
                         {user ? user.name : "Loading..."}
                     </span>

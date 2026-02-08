@@ -290,7 +290,7 @@ export default function Home() {
             <Col lg={8} className="text-center">
                <div style={{ position: 'relative', display: 'inline-block', width: '100%', maxWidth: '500px', height: '300px' }}>
                   <img src={heroMap} alt="Map" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '20px', boxShadow: '0 10px 30px rgba(0,0,0,0.1)' }} />
-                  <img src={heroBus} alt="Bus" style={{ position: 'absolute', bottom: '-10%', right: '-10%', width: '60%', animation: 'float 5.5s ease-in-out infinite' }} />
+                  <img src={heroBus} alt="Bus" style={{ position: 'absolute', bottom: '-10%', right: '-5%', width: '60%', animation: 'float 5.5s ease-in-out infinite' }} />
                </div>
             </Col>
           </Row>

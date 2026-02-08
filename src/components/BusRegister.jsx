@@ -116,7 +116,7 @@ export default function BusRegister() {
                         <Col md={6}><Form.Group className="mb-3"><Form.Label className="fw-bold small">Password</Form.Label><Form.Control type="password" name="password" className="bus-reg-input" onChange={handleChange} required /></Form.Group></Col>
                         <Col md={6}><Form.Group className="mb-3"><Form.Label className="fw-bold small">Confirm Password</Form.Label><Form.Control type="password" name="confirmPassword" className="bus-reg-input" onChange={handleChange} required /></Form.Group></Col>
                     </Row>
-                    <Button type="submit" className="bus-reg-btn">Register your Bus</Button>
+                    <Button type="submit" className="bus-reg-btn ">Register your Bus</Button>
                   </Form>
                   <p className="text-center mt-4 small">or <span style={{ color: BRAND_RED, cursor: 'pointer', fontWeight: 'bold' }} onClick={() => navigate('/login')}>Log in</span></p>
                 </Col>
