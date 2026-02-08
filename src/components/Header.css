@@ -1,12 +1,8 @@
 /* Header.css */
-body{
-    padding-top: 85px;
-}
 .custom-navbar {
     background: var(--brand-red);
     box-shadow: 0 16px 30px rgba(15, 23, 42, 0.18);
     width: 100%;
-    position: fixed;
     backdrop-filter: blur(20px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.16);
     height: 85px;
