@@ -14,7 +14,7 @@
     min-height: 65vh; /* Standardized height */
     padding: 2rem 0;
     position: relative;
-    background: linear-gradient(135deg, #f8dfdf, #ffecec);
+    background: linear-gradient(135deg, #ffffff, #ffffff);
     display: flex;
     align-items: center;
 }
@@ -29,7 +29,7 @@
 }
 
 .hero-title {
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.15;
     font-size: 3rem;
     margin-bottom: 0.8rem;
@@ -44,6 +44,7 @@
     margin-bottom: 1.5rem;
     max-width: 420px;
     animation: fadeInUp 0.9s ease-out both;
+    font-style: italic;
 }
 
 /* Standardized image container to prevent vertical stretch */
@@ -71,11 +72,12 @@
 .search-bar-container {
     background: rgba(255, 255, 255, 0.9);
     box-shadow: 0 15px 35px rgba(15, 23, 42, 0.1);
-    border: 1px solid rgba(226, 232, 240, 0.9);
-    padding: 10px 14px;
+    border: 1px solid rgba(252, 168, 168, 0.9);
+    /* padding default aayi JSX style-il handle cheyyunnundu */
     position: relative;
     z-index: 100;
     backdrop-filter: blur(18px);
+    transition: border-radius 0.3s ease, padding 0.3s ease, max-height 0.4s ease;
 }
 
 .search-input-wrapper {
@@ -83,6 +85,7 @@
     align-items: center;
     position: relative;
     gap: 10px;
+    min-height: 45px;
 }
 
 .search-input {

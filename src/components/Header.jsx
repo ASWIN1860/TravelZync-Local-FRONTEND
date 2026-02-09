@@ -117,7 +117,7 @@ export default function Header() {
             <Nav className="mx-auto fw-medium">
               <Nav.Link href="/" className="nav-link-custom">Home</Nav.Link>
               {/* <Nav.Link href="#routes" className="nav-link-custom">Routes</Nav.Link> */}
-              <Nav.Link href="#tracking" className="nav-link-custom">Live Tracking</Nav.Link>
+              {/* <Nav.Link href="#tracking" className="nav-link-custom">Live Tracking</Nav.Link> */}
               <Nav.Link className="nav-link-custom" style={{ cursor: 'pointer' }} onClick={handleShowSearch}>
                 Tickets
               </Nav.Link>
