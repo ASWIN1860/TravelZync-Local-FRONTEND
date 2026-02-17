@@ -35,7 +35,8 @@ export const updateUpiAPI = (upiId) => api.post('/api/accounts/update-upi/', { u
 export const getBusProfileAPI = () => api.get('/api/accounts/profile/');
 export const getCurrentUserAPI = () => api.get('/api/accounts/me/'); // Generic User Profile
 export const toggleBookingStatusAPI = () => api.post('/api/accounts/toggle-status/');
-
+export const forgotPasswordAPI = (email) => api.post('/api/accounts/forgot-password/', { email });
+export const resetPasswordAPI = (data) => api.patch('/api/accounts/reset-password-confirm/', data);
 // ROUTES
 export const addRouteAPI = (data) => api.post('/api/routes/add/', data);
 export const getRoutesAPI = () => api.get('/api/routes/get/');
