@@ -136,8 +136,13 @@
     border-radius: 25px;
     font-weight: bold;
     cursor: pointer;
-    width: 100%;
+    width: 70%;
     transition: 0.3s;
+}
+
+.heart-button{
+    padding-left: 80px;
+    padding-top: 10px;
 }
 
 .live-timeline-btn-custom:hover {
@@ -152,7 +157,6 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    flex-wrap: wrap;
 }
 
 .schedule-badge-custom {

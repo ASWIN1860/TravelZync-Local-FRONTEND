@@ -87,25 +87,15 @@ export default function BusRegister() {
                   <Form onSubmit={handleSubmit} className="mt-4">
                     <Form.Group className="mb-3">
                         <Form.Label className="fw-bold small">Username</Form.Label>
-                        <Form.Control type="text" name="username" className="bus-reg-input" onChange={handleChange} required />
+                        <Form.Control type="text" name="username" title="Username must start with a letter and be 4-15 characters long. Only letters and numbers allowed." pattern="^[A-Za-z][A-Za-z0-9]{3,14}$" className="bus-reg-input" onChange={handleChange} required />
                     </Form.Group>
                     <Form.Group className="mb-3">
                         <Form.Label className="fw-bold small">Bus Name</Form.Label>
-                        <Form.Control type="text" name="busName" className="bus-reg-input" onChange={handleChange} required />
+                        <Form.Control type="text" name="busName" pattern="^[A-Za-z]{2,15}$" title="Username must be 2-15 characters long and contain only uppercase and lowercase letters." className="bus-reg-input" onChange={handleChange} required />
                     </Form.Group>
                     <Form.Group className="mb-3">
                         <Form.Label className="fw-bold small">Registration Number</Form.Label>
-                        <Form.Control type="text" name="regNumber" placeholder="KL-XX-XXXX" className="bus-reg-input" onChange={handleChange} required />
-                    </Form.Group>
-                    
-                    {/* Dummy Via Button */}
-                    <Form.Group className="mb-3">
-                        <Form.Label className="fw-bold small">Route Vias</Form.Label>
-                        <div>
-                            <Button variant="outline-primary" size="sm" type="button" className="rounded-pill px-3" onClick={() => toast.info("Feature coming soon!")}>
-                                + Add Via Route
-                            </Button>
-                        </div>
+                        <Form.Control type="text" name="regNumber" placeholder="KL-XX-1234"  pattern="^[A-Z0-9-]+$" title="Only uppercase letters, numbers and '-' are allowed. Lowercase letters and other special characters are not permitted." className="bus-reg-input" onChange={handleChange} required />
                     </Form.Group>
 
                     <Form.Group className="mb-3">
@@ -113,8 +103,8 @@ export default function BusRegister() {
                         <Form.Control type="email" name="email" className="bus-reg-input" onChange={handleChange} required />
                     </Form.Group>
                     <Row>
-                        <Col md={6}><Form.Group className="mb-3"><Form.Label className="fw-bold small">Password</Form.Label><Form.Control type="password" name="password" className="bus-reg-input" onChange={handleChange} required /></Form.Group></Col>
-                        <Col md={6}><Form.Group className="mb-3"><Form.Label className="fw-bold small">Confirm Password</Form.Label><Form.Control type="password" name="confirmPassword" className="bus-reg-input" onChange={handleChange} required /></Form.Group></Col>
+                        <Col md={6}><Form.Group className="mb-3"><Form.Label className="fw-bold small">Password</Form.Label><Form.Control type="password" name="password"  pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$" title="Password must be 8-16 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character." onPaste={(e) => e.preventDefault()} className="bus-reg-input" onChange={handleChange} required /></Form.Group></Col>
+                        <Col md={6}><Form.Group className="mb-3"><Form.Label className="fw-bold small">Confirm Password</Form.Label><Form.Control type="password" pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$" title="Password must be 8-16 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character." onPaste={(e) => e.preventDefault()}  name="confirmPassword" className="bus-reg-input" onChange={handleChange} required /></Form.Group></Col>
                     </Row>
                     <Button type="submit" className="bus-reg-btn ">Register your Bus</Button>
                   </Form>

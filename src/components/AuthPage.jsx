@@ -134,13 +134,13 @@ export default function AuthPage() {
                     {!isLogin && (
                       <Form.Group className="mb-3">
                         <Form.Label className="fw-bold small">Username</Form.Label>
-                        <Form.Control type="text" name="username" placeholder="Daniel Gallego" className="auth-input" onChange={handleChange} required />
+                        <Form.Control type="text" name="username" placeholder="Adamjohn" title="Username must start with a letter and be 4-15 characters long. Only letters and numbers allowed." pattern="^[A-Za-z][A-Za-z0-9]{3,14}$" className="auth-input" onChange={handleChange} required />
                       </Form.Group>
                     )}
 
                     <Form.Group className="mb-3">
                       <Form.Label className="fw-bold small">Email Address</Form.Label>
-                      <Form.Control type="email" name="email" value={formData.email} placeholder="john@gmail.com" className="auth-input" onChange={handleChange} required />
+                      <Form.Control type="email" name="email" value={formData.email}  placeholder="john@gmail.com" className="auth-input" onChange={handleChange} required />
                     </Form.Group>
 
                     <Form.Group className="mb-3">
@@ -153,6 +153,9 @@ export default function AuthPage() {
                           className="auth-input"
                           onChange={handleChange}
                           required
+                          pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$"
+                          title="Password must be 8-16 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character."
+                          onPaste={(e) => e.preventDefault()}
                           style={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
                         />
                         <InputGroup.Text
@@ -167,7 +170,7 @@ export default function AuthPage() {
                     {!isLogin && (
                       <Form.Group className="mb-3">
                         <Form.Label className="fw-bold small">Confirm Password</Form.Label>
-                        <Form.Control type="password" name="confirmPassword" placeholder="********" className="auth-input" onChange={handleChange} required />
+                        <Form.Control type="password" name="confirmPassword" title="Password must be 8-16 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character." onPaste={(e) => e.preventDefault()} pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$" placeholder="********" className="auth-input" onChange={handleChange} required />
                       </Form.Group>
                     )}
 

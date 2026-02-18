@@ -3,6 +3,7 @@ import { chatBotAPI } from "../api/fetchApi";
 import { GoDotFill } from "react-icons/go";
 import "./Chatbot.css";
 import { IoArrowBackCircleSharp } from "react-icons/io5";
+import { FaMicrophone } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import botImg from "../assets/images/ChatBotIcon.png";
 
@@ -153,6 +154,7 @@ const Chatbot = () => {
               placeholder="Type in English or Malayalam..."
               disabled={isTyping}
             />
+            <FaMicrophone  style={{fontSize:'23px',marginTop:'12px'}}/>
             <button
               className="send-btn"
               onClick={sendMessage}

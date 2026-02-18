@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate ,Link} from 'react-router-dom';
 import { FaBus, FaClock, FaLongArrowAltRight } from 'react-icons/fa';
 import { searchBusAPI } from '../api/fetchApi';
+import { FaHeart } from "react-icons/fa";
+import { IoTicketOutline } from "react-icons/io5";
+import { IoLocationSharp } from "react-icons/io5";
 import Header from './Header'; 
 import Footer from './Footer'; 
 import './SearchResults.css';
@@ -102,19 +105,19 @@ export default function SearchResults() {
                             </div>
 
                             {/* Button Section */}
-                            <div className="action-section">
+                            <div className="action-section ">
                                 <button 
                                     className="live-timeline-btn-custom"
                                     onClick={() => handleShowTimeline(route)}
                                 >
-                                    Live Timeline
+                                   <IoLocationSharp  style={{paddingBottom:'5px',fontSize:'23px'}}/> Track Bus
                                 </button>
-                                
+                                <div className='heart-button' data-bs-toggle="tooltip" data-bs-placement="top" title="Add to mybus"><FaHeart style={{color:'red'}}/></div>
                             </div>
                         </div>
 
                         {/* Schedules */}
-                        <div className="schedules-footer">
+                        <div className="schedules-footer  justify-between ">
                             <small className="schedule-label">Schedules:</small>
                             <div className="badge-group">
                                 {route.trips.map((t, i) => (
@@ -123,6 +126,9 @@ export default function SearchResults() {
                                     </span>
                                 ))}
                             </div>
+                                <div >
+                                    <button className='btn btn-danger rounded-pill fw-bold' style={{marginLeft:'625px'}}><IoTicketOutline />Take Ticket</button>
+                                </div>
                         </div>
                     </div>
                 ))}
@@ -131,7 +137,7 @@ export default function SearchResults() {
             <div className="no-results">
                 <FaBus className="empty-icon" />
                 <h4>No buses found.</h4>
-                <button className="back-btn" onClick={() => navigate('/home')}>Go Back</button>
+                <Link className="back-btn text-decoration-none" to={'/'}>Go Back</Link>
             </div>
         )}
       </div>

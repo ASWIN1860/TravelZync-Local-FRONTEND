@@ -17,6 +17,7 @@ import {
   FaRobot,
   FaCrosshairs,
 } from "react-icons/fa";
+import { FaMicrophone } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 
 // Import the internal API function
@@ -221,14 +222,15 @@ export default function Home() {
                       className="mx-2"
                       
                     />
-                  ) : (
+                    
+                  )  : (
                     <FaCrosshairs
                       className="text-muted mx-2"
                       style={{ cursor: "pointer" ,fontSize:'22px'}}
                       onClick={detectLocation}
                     />
                   )}
-
+                  <FaMicrophone style={{fontSize:'25px'}}/>
                   {!isExpanded && (
                     <Button
                       className="search-btn"

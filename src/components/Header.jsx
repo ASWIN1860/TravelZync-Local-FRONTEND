@@ -122,6 +122,8 @@ export default function Header() {
                 Tickets
               </Nav.Link>
               <Nav.Link><Link to={'/chatbot'} className="nav-link-custom text-decoration-none">AI-Assistant</Link></Nav.Link>
+              <Nav.Link href="#tracking" className="nav-link-custom">My buses</Nav.Link>
+              <Nav.Link href="#tracking" className="nav-link-custom">My tickets</Nav.Link>
             </Nav>
 
             <div className="header-controls">
