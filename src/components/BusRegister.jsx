@@ -47,6 +47,7 @@ export default function BusRegister() {
     try {
         // 3. Call API
         const result = await registerBusAPI(payload);
+        console.log(result)
         
         // 4. Handle Success
         if (result.status === 200 || result.status === 201) {
@@ -95,7 +96,7 @@ export default function BusRegister() {
                     </Form.Group>
                     <Form.Group className="mb-3">
                         <Form.Label className="fw-bold small">Registration Number</Form.Label>
-                        <Form.Control type="text" name="regNumber" placeholder="KL-XX-1234"  pattern="^[A-Z0-9-]+$" title="Only uppercase letters, numbers and '-' are allowed. Lowercase letters and other special characters are not permitted." className="bus-reg-input" onChange={handleChange} required />
+                        <Form.Control type="text" name="regNumber" placeholder="KL-XX-1234"  pattern="^[A-Z0-9\-]+$" title="Only uppercase letters, numbers and '-' are allowed." className="bus-reg-input" onChange={handleChange} required />
                     </Form.Group>
 
                     <Form.Group className="mb-3">

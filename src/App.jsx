@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
+import { useState,useEffect } from 'react';
 import 'react-toastify/dist/ReactToastify.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
 
@@ -17,8 +18,18 @@ import ChatBoat from './components/ChatBoat';
 import ChatBotIcon from './components/ChatBotIcon';
 import ForgotPassword from './components/ForgotPassword';
 import ResetPassword from './components/ResetPassword';
+import Preload from './components/Preload';
 
 function App() {
+
+  const [preload,setPreload]=useState(true)
+
+  useEffect(()=>{
+    setTimeout(()=>{
+      setPreload(false)
+    },4000)
+  },[])
+
   return (
     <>
       <BrowserRouter>
@@ -29,7 +40,7 @@ function App() {
           <Route path="/" element={<Home />} />
 
           {/* --- CHANGE 2: AuthPage is moved to '/login' --- */}
-          <Route path="/login" element={<AuthPage />} />
+          <Route path="/login" element={preload?<Preload/>:<AuthPage />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password/:uid/:token" element={<ResetPassword />} />
 
