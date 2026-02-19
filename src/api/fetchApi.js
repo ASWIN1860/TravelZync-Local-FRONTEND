@@ -5,24 +5,24 @@ const BASE_URL = "http://127.0.0.1:8000";
 
 // 2. CREATE AXIOS INSTANCE
 const api = axios.create({
-    baseURL: BASE_URL,
-    headers: { "Content-Type": "application/json" },
+  baseURL: BASE_URL,
+  headers: { "Content-Type": "application/json" },
 });
 
 // 3. AUTOMATIC TOKEN INJECTION (Interceptor)
 api.interceptors.request.use(
-    (config) => {
-        const token = localStorage.getItem('token');
-        if (token) config.headers.Authorization = `Token ${token}`;
-        return config;
-    },
-    (error) => Promise.reject(error)
+  (config) => {
+    const token = localStorage.getItem('token');
+    if (token) config.headers.Authorization = `Token ${token}`;
+    return config;
+  },
+  (error) => Promise.reject(error)
 );
 
 // 4. GLOBAL ERROR HANDLING
 api.interceptors.response.use(
-    (response) => response,
-    (error) => Promise.reject(error) // Allows components to use try/catch
+  (response) => response,
+  (error) => Promise.reject(error) // Allows components to use try/catch
 );
 
 // ================= API CALLS =================
@@ -35,6 +35,7 @@ export const updateUpiAPI = (upiId) => api.post('/api/accounts/update-upi/', { u
 export const getBusProfileAPI = () => api.get('/api/accounts/profile/');
 export const getCurrentUserAPI = () => api.get('/api/accounts/me/'); // Generic User Profile
 export const toggleBookingStatusAPI = () => api.post('/api/accounts/toggle-status/');
+export const checkAvailabilityAPI = (param, value) => api.get(`/api/accounts/check-availability/?${param}=${value}`);
 export const forgotPasswordAPI = (email) => api.post('/api/accounts/forgot-password/', { email });
 export const resetPasswordAPI = (data) => api.patch('/api/accounts/reset-password-confirm/', data);
 // ROUTES
@@ -57,5 +58,5 @@ export const chatBotAPI = (question, language = "en") =>
     question,
     language
   });
-  
+
 export default api;

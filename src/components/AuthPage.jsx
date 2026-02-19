@@ -5,14 +5,15 @@ import { toast } from 'react-toastify';
 import { Container, Row, Col, Card, Form, Button, InputGroup } from 'react-bootstrap';
 
 // IMPORT API FUNCTIONS
-import { loginAPI, registerAPI } from '../api/fetchApi';
+import { loginAPI, registerAPI, checkAvailabilityAPI } from '../api/fetchApi';  // <--- IMPORTED CHECK API
+import { FaCheckCircle, FaTimesCircle } from 'react-icons/fa'; // <--- Icons
 
 const BRAND_RED = "#D32F2F";
 
 import './AuthPage.css';
 
 export default function AuthPage() {
-  const [isLogin, setIsLogin] = useState(true);  
+  const [isLogin, setIsLogin] = useState(true);
   const navigate = useNavigate();
 
   // Form States
@@ -24,6 +25,52 @@ export default function AuthPage() {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+
+  // --- NEW: Availability States ---
+  const [usernameStatus, setUsernameStatus] = useState(null); // null, 'checking', 'available', 'taken'
+  const [emailStatus, setEmailStatus] = useState(null);
+
+  // --- NEW: Debounce Logic ---
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (!isLogin && formData.username.length >= 4) {
+        checkAvailability('username', formData.username);
+      }
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [formData.username, isLogin]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (!isLogin && formData.email.includes('@')) {
+        checkAvailability('email', formData.email);
+      }
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [formData.email, isLogin]);
+
+  const checkAvailability = async (field, value) => {
+    if (field === 'username') setUsernameStatus('checking');
+    if (field === 'email') setEmailStatus('checking');
+
+    try {
+      const res = await checkAvailabilityAPI(field, value);
+      const isAvailable = res.data.available;
+
+      if (field === 'username') setUsernameStatus(isAvailable ? 'available' : 'taken');
+      if (field === 'email') setEmailStatus(isAvailable ? 'available' : 'taken');
+    } catch (err) {
+      console.error("Availability Check Failed", err);
+    }
+  };
+
+  // --- Helper to render status icon ---
+  const renderStatusIcon = (status) => {
+    if (status === 'checking') return <span className="text-muted small ms-2">...</span>;
+    if (status === 'available') return <FaCheckCircle className="text-success ms-2" />;
+    if (status === 'taken') return <FaTimesCircle className="text-danger ms-2" />;
+    return null;
+  };
 
   // --- Load Remembered Email ---
   useEffect(() => {
@@ -100,8 +147,24 @@ export default function AuthPage() {
     } catch (error) {
       console.error("Login Error:", error);
       // Handle Axios Error specifically to show backend message
-      const errorMsg = error.response?.data?.error || error.response?.data?.message || "An unexpected error occurred.";
-      toast.error(typeof errorMsg === 'object' ? JSON.stringify(errorMsg) : errorMsg);
+      if (error.response && error.response.data) {
+        // If it's a validation error object (e.g., {"username": ["Exists"], "email": ["Exists"]})
+        const errorData = error.response.data;
+        if (typeof errorData === 'object' && !errorData.error && !errorData.message) {
+          // Create a list of messages from the object values
+          const messages = Object.keys(errorData).map(key => {
+            const msg = Array.isArray(errorData[key]) ? errorData[key][0] : errorData[key];
+            return `${key.charAt(0).toUpperCase() + key.slice(1)}: ${msg}`;
+          });
+          toast.error(messages.join('\n'));
+        } else {
+          // Standard error message
+          const errorMsg = errorData.error || errorData.message || "An unexpected error occurred.";
+          toast.error(typeof errorMsg === 'object' ? JSON.stringify(errorMsg) : errorMsg);
+        }
+      } else {
+        toast.error("Network Error: Is the Backend running?");
+      }
     }
   };
 
@@ -133,14 +196,20 @@ export default function AuthPage() {
 
                     {!isLogin && (
                       <Form.Group className="mb-3">
-                        <Form.Label className="fw-bold small">Username</Form.Label>
+                        <Form.Label className="fw-bold small d-flex align-items-center">
+                          Username {renderStatusIcon(usernameStatus)}
+                          {usernameStatus === 'taken' && <span className="text-danger small ms-2">Taken</span>}
+                        </Form.Label>
                         <Form.Control type="text" name="username" placeholder="Adamjohn" title="Username must start with a letter and be 4-15 characters long. Only letters and numbers allowed." pattern="^[A-Za-z][A-Za-z0-9]{3,14}$" className="auth-input" onChange={handleChange} required />
                       </Form.Group>
                     )}
 
                     <Form.Group className="mb-3">
-                      <Form.Label className="fw-bold small">Email Address</Form.Label>
-                      <Form.Control type="email" name="email" value={formData.email}  placeholder="john@gmail.com" className="auth-input" onChange={handleChange} required />
+                      <Form.Label className="fw-bold small d-flex align-items-center">
+                        Email Address {!isLogin && renderStatusIcon(emailStatus)}
+                        {!isLogin && emailStatus === 'taken' && <span className="text-danger small ms-2">Taken</span>}
+                      </Form.Label>
+                      <Form.Control type="email" name="email" value={formData.email} placeholder="john@gmail.com" className="auth-input" onChange={handleChange} required />
                     </Form.Group>
 
                     <Form.Group className="mb-3">

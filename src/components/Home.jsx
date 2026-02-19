@@ -57,6 +57,15 @@ export default function Home() {
   const [allRoutes, setAllRoutes] = useState([]);
   const [loadingRoutes, setLoadingRoutes] = useState(false);
 
+  // --- NEW: Redirect Bus Operator specific ---
+  useEffect(() => {
+    const role = localStorage.getItem("role");
+    const token = localStorage.getItem("token");
+    if (token && role === "bus") {
+      navigate("/bus-panel");
+    }
+  }, [navigate]);
+
   // --- 1. DEBOUNCED SEARCH EFFECT ---
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -200,7 +209,7 @@ export default function Home() {
                 }}
               >
                 <div className="search-input-wrapper">
-                  <FaSearch className="ms-2 text-muted" style={{fontSize:'20px'}} />
+                  <FaSearch className="ms-2 text-muted" style={{ fontSize: '20px' }} />
                   <Form.Control
                     type="text"
                     placeholder="From..."
@@ -220,17 +229,17 @@ export default function Home() {
                       size="sm"
                       variant="danger"
                       className="mx-2"
-                      
+
                     />
-                    
-                  )  : (
+
+                  ) : (
                     <FaCrosshairs
                       className="text-muted mx-2"
-                      style={{ cursor: "pointer" ,fontSize:'22px'}}
+                      style={{ cursor: "pointer", fontSize: '22px' }}
                       onClick={detectLocation}
                     />
                   )}
-                  <FaMicrophone style={{fontSize:'25px'}}/>
+                  <FaMicrophone style={{ fontSize: '25px' }} />
                   {!isExpanded && (
                     <Button
                       className="search-btn"

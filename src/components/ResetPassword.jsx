@@ -32,10 +32,26 @@ export default function ResetPassword() {
                 <h3 className="text-center fw-bold mb-3 text-danger">New Password</h3>
                 <Form onSubmit={handleSubmit}>
                     <Form.Group className="mb-3">
-                        <Form.Control type="password" placeholder="New Password" onChange={(e) => setPassword(e.target.value)} required />
+                        <Form.Control
+                            type="password"
+                            placeholder="New Password"
+                            pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$"
+                            title="Password must be 8-16 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character."
+                            onPaste={(e) => e.preventDefault()}
+                            onChange={(e) => setPassword(e.target.value)}
+                            required
+                        />
                     </Form.Group>
                     <Form.Group className="mb-3">
-                        <Form.Control type="password" placeholder="Confirm Password" onChange={(e) => setConfirmPassword(e.target.value)} required />
+                        <Form.Control
+                            type="password"
+                            placeholder="Confirm Password"
+                            pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$"
+                            title="Password must be 8-16 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character."
+                            onPaste={(e) => e.preventDefault()}
+                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            required
+                        />
                     </Form.Group>
                     <Button variant="danger" type="submit" className="w-100 fw-bold">Reset Password</Button>
                 </Form>
