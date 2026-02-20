@@ -12,7 +12,9 @@ export default function AddRoutes() {
     const navigate = useNavigate();
 
     const [startLoc, setStartLoc] = useState('');
+    const [startCoords, setStartCoords] = useState(null);
     const [endLoc, setEndLoc] = useState('');
+    const [endCoords, setEndCoords] = useState(null);
     const [viaRoute, setViaRoute] = useState('');
     const [viaOptions, setViaOptions] = useState([]);
 
@@ -71,7 +73,7 @@ export default function AddRoutes() {
     // Debounce ref to prevent excessive API calls
     const debounceTimeout = React.useRef(null);
 
-    const fetchSuggestions = (value, setSuggestionsFunc) => {
+    const fetchSuggestions = (value, setSuggestionsFunc, bbox = null) => {
         if (debounceTimeout.current) {
             clearTimeout(debounceTimeout.current);
         }
@@ -84,21 +86,54 @@ export default function AddRoutes() {
         debounceTimeout.current = setTimeout(async () => {
             try {
                 // Fetch from Photon API (better autocomplete)
-                // lat=10.8505&lon=76.2711 biases results towards Kerala
-                // limit=20 to get enough candidates before filtering
-                const response = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(value)}&lat=10.8505&lon=76.2711&limit=20`);
+                let url = `https://photon.komoot.io/api/?q=${encodeURIComponent(value)}&limit=20`;
+
+                if (bbox) {
+                    // Restrict intermediate stops using bounding box
+                    url += `&bbox=${bbox.minLon},${bbox.minLat},${bbox.maxLon},${bbox.maxLat}`;
+                } else {
+                    // lat=10.8505&lon=76.2711 biases results towards Kerala if no bbox
+                    url += `&lat=10.8505&lon=76.2711`;
+                }
+
+                const response = await fetch(url);
                 const data = await response.json();
 
                 if (data.features && data.features.length > 0) {
                     // Filter for India ONLY
                     const indianLocations = data.features.filter(f => f.properties.country === "India");
 
-                    const simpleSuggestions = indianLocations.map(feature => {
-                        return feature.properties.name;
+                    const formattedSuggestions = indianLocations.map(feature => {
+                        const name = feature.properties.name;
+                        const county = feature.properties.county;
+                        const state = feature.properties.state;
+
+                        let displayName = name;
+                        if (county && state && county !== name) {
+                            displayName = `${name} (${county}, ${state})`;
+                        } else if (state) {
+                            displayName = `${name} (${state})`;
+                        }
+
+                        return {
+                            name: name,
+                            displayName: displayName,
+                            coords: feature.geometry.coordinates // [lon, lat]
+                        };
                     });
 
-                    // Remove duplicates using Set and take top 5
-                    setSuggestionsFunc([...new Set(simpleSuggestions)].slice(0, 5));
+                    // Remove duplicates by name
+                    const uniqueNames = new Set();
+                    const filteredSuggestions = formattedSuggestions.filter(item => {
+                        if (!uniqueNames.has(item.name)) {
+                            uniqueNames.add(item.name);
+                            return true;
+                        }
+                        return false;
+                    });
+
+                    // Take top 5
+                    setSuggestionsFunc(filteredSuggestions.slice(0, 5));
                 } else {
                     setSuggestionsFunc([]);
                 }
@@ -112,22 +147,27 @@ export default function AddRoutes() {
     const handleInputChange = (value, field) => {
         if (field === 'start') {
             setStartLoc(value);
+            setStartCoords(null);
             setIsStartValid(false);
             setActiveField('start');
         } else {
             setEndLoc(value);
+            setEndCoords(null);
             setIsEndValid(false);
             setActiveField('end');
         }
+        setSuggestions([]); // Clear suggestions when typing
         fetchSuggestions(value, setSuggestions);
     };
 
-    const handleSelectSuggestion = (placeName) => {
+    const handleSelectSuggestion = (place) => {
         if (activeField === 'start') {
-            setStartLoc(placeName);
+            setStartLoc(place.name);
+            setStartCoords(place.coords);
             setIsStartValid(true);
         } else {
-            setEndLoc(placeName);
+            setEndLoc(place.name);
+            setEndCoords(place.coords);
             setIsEndValid(true);
         }
         setSuggestions([]);
@@ -136,11 +176,24 @@ export default function AddRoutes() {
     // --- MANUAL ROUTE HANDLERS ---
     const handleStopInputChange = (value) => {
         setNewStopName(value);
-        fetchSuggestions(value, setStopSuggestions);
+
+        let bbox = null;
+        if (startCoords && endCoords) {
+            // Buffer ~0.1 degree padding (~11km) to keep it strictly local
+            const buffer = 0.1;
+            bbox = {
+                minLon: Math.min(startCoords[0], endCoords[0]) - buffer,
+                minLat: Math.min(startCoords[1], endCoords[1]) - buffer,
+                maxLon: Math.max(startCoords[0], endCoords[0]) + buffer,
+                maxLat: Math.max(startCoords[1], endCoords[1]) + buffer
+            };
+        }
+
+        fetchSuggestions(value, setStopSuggestions, bbox);
     }
 
-    const handleSelectStopSuggestion = (placeName) => {
-        setNewStopName(placeName);
+    const handleSelectStopSuggestion = (place) => {
+        setNewStopName(place.name);
         setStopSuggestions([]);
     };
 
@@ -242,7 +295,7 @@ export default function AddRoutes() {
                                 </InputGroup>
                                 {activeField === 'start' && suggestions.length > 0 && (
                                     <ListGroup className="position-absolute w-100 shadow mt-1" style={{ zIndex: 1000 }}>
-                                        {suggestions.map((p, i) => <ListGroup.Item key={i} action onClick={() => handleSelectSuggestion(p)}>{p}</ListGroup.Item>)}
+                                        {suggestions.map((p, i) => <ListGroup.Item key={i} action onClick={() => handleSelectSuggestion(p)}>{p.displayName}</ListGroup.Item>)}
                                     </ListGroup>
                                 )}
                             </Col>
@@ -255,7 +308,7 @@ export default function AddRoutes() {
                                 </InputGroup>
                                 {activeField === 'end' && suggestions.length > 0 && (
                                     <ListGroup className="position-absolute w-100 shadow mt-1" style={{ zIndex: 1000 }}>
-                                        {suggestions.map((p, i) => <ListGroup.Item key={i} action onClick={() => handleSelectSuggestion(p)}>{p}</ListGroup.Item>)}
+                                        {suggestions.map((p, i) => <ListGroup.Item key={i} action onClick={() => handleSelectSuggestion(p)}>{p.displayName}</ListGroup.Item>)}
                                     </ListGroup>
                                 )}
                             </Col>
@@ -379,7 +432,7 @@ export default function AddRoutes() {
                         </InputGroup>
                         {stopSuggestions.length > 0 && (
                             <ListGroup className="position-absolute w-100 shadow mt-1" style={{ zIndex: 1000 }}>
-                                {stopSuggestions.map((p, i) => <ListGroup.Item key={i} action onClick={() => handleSelectStopSuggestion(p)}>{p}</ListGroup.Item>)}
+                                {stopSuggestions.map((p, i) => <ListGroup.Item key={i} action onClick={() => handleSelectStopSuggestion(p)}>{p.displayName}</ListGroup.Item>)}
                             </ListGroup>
                         )}
                     </div>
