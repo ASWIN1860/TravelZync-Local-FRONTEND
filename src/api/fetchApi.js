@@ -50,6 +50,7 @@ export const getTemplateViasAPI = (start, end) => api.get(`/api/routes/template-
 export const initiatePaymentAPI = (amount) => api.post('/api/bookings/initiate-payment/', { amount });
 export const verifyPaymentAPI = (data) => api.post('/api/bookings/verify-payment/', data);
 export const verifyTicketAPI = (ticketId) => api.post('/api/bookings/verify/', { ticket_id: ticketId });
+export const getUserTicketsAPI = () => api.get('/api/bookings/my-tickets/');
 
 // CHATBOT
 

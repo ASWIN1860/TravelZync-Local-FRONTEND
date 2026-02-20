@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
-import { useState,useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import 'react-toastify/dist/ReactToastify.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
 
@@ -19,16 +19,17 @@ import ChatBotIcon from './components/ChatBotIcon';
 import ForgotPassword from './components/ForgotPassword';
 import ResetPassword from './components/ResetPassword';
 import Preload from './components/Preload';
+import MyTickets from './components/MyTickets';
 
 function App() {
 
-  const [preload,setPreload]=useState(true)
+  const [preload, setPreload] = useState(true)
 
-  useEffect(()=>{
-    setTimeout(()=>{
+  useEffect(() => {
+    setTimeout(() => {
       setPreload(false)
-    },4000)
-  },[])
+    }, 4000)
+  }, [])
 
   return (
     <>
@@ -40,7 +41,7 @@ function App() {
           <Route path="/" element={<Home />} />
 
           {/* --- CHANGE 2: AuthPage is moved to '/login' --- */}
-          <Route path="/login" element={preload?<Preload/>:<AuthPage />} />
+          <Route path="/login" element={preload ? <Preload /> : <AuthPage />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password/:uid/:token" element={<ResetPassword />} />
 
@@ -51,6 +52,7 @@ function App() {
 
           <Route path="/search-results" element={<SearchResults />} />
           <Route path="/tickets" element={<TicketPages />} />
+          <Route path="/my-tickets" element={<MyTickets />} />
           <Route path="/bus-tickets" element={<BusTickets />} />
           <Route path="/chatbot" element={<ChatBoat />} />
 

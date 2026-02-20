@@ -139,6 +139,11 @@ export default function AddRoutes() {
         fetchSuggestions(value, setStopSuggestions);
     }
 
+    const handleSelectStopSuggestion = (placeName) => {
+        setNewStopName(placeName);
+        setStopSuggestions([]);
+    };
+
     const handleAddStop = () => {
         if (newStopName.trim()) {
             setManualStops([...manualStops, newStopName]);
