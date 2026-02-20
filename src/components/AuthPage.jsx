@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react';
-import { FaBusAlt, FaMapMarkerAlt, FaEye, FaEyeSlash } from 'react-icons/fa';
+import { FaBusAlt, FaMapMarkerAlt, FaEye, FaEyeSlash, FaCheckCircle, FaTimesCircle } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { Container, Row, Col, Card, Form, Button, InputGroup } from 'react-bootstrap';
 
 // IMPORT API FUNCTIONS
-import { loginAPI, registerAPI, checkAvailabilityAPI } from '../api/fetchApi';  // <--- IMPORTED CHECK API
-import { FaCheckCircle, FaTimesCircle } from 'react-icons/fa'; // <--- Icons
+import { loginAPI, registerAPI, checkAvailabilityAPI } from '../api/fetchApi';
 
 const BRAND_RED = "#D32F2F";
 
@@ -23,14 +22,17 @@ export default function AuthPage() {
     password: '',
     confirmPassword: ''
   });
+  
+  // Password Visibility States
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false); // <--- NEW STATE
   const [rememberMe, setRememberMe] = useState(false);
 
-  // --- NEW: Availability States ---
-  const [usernameStatus, setUsernameStatus] = useState(null); // null, 'checking', 'available', 'taken'
+  // Availability States
+  const [usernameStatus, setUsernameStatus] = useState(null); 
   const [emailStatus, setEmailStatus] = useState(null);
 
-  // --- NEW: Debounce Logic ---
+  // Debounce Logic for Username
   useEffect(() => {
     const timer = setTimeout(() => {
       if (!isLogin && formData.username.length >= 4) {
@@ -40,6 +42,7 @@ export default function AuthPage() {
     return () => clearTimeout(timer);
   }, [formData.username, isLogin]);
 
+  // Debounce Logic for Email
   useEffect(() => {
     const timer = setTimeout(() => {
       if (!isLogin && formData.email.includes('@')) {
@@ -64,7 +67,6 @@ export default function AuthPage() {
     }
   };
 
-  // --- Helper to render status icon ---
   const renderStatusIcon = (status) => {
     if (status === 'checking') return <span className="text-muted small ms-2">...</span>;
     if (status === 'available') return <FaCheckCircle className="text-success ms-2" />;
@@ -72,7 +74,6 @@ export default function AuthPage() {
     return null;
   };
 
-  // --- Load Remembered Email ---
   useEffect(() => {
     const remembered = localStorage.getItem('rememberedEmail');
     if (remembered) {
@@ -92,13 +93,11 @@ export default function AuthPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // 1. Validation for Signup
     if (!isLogin && formData.password !== formData.confirmPassword) {
       toast.error("Passwords do not match!");
       return;
     }
 
-    // Remember Me Logic
     if (isLogin && rememberMe) {
       localStorage.setItem('rememberedEmail', formData.email);
     } else {
@@ -107,30 +106,22 @@ export default function AuthPage() {
 
     try {
       let result;
-
-      // 2. Call the correct API function
       if (isLogin) {
         result = await loginAPI(formData);
       } else {
         result = await registerAPI(formData);
       }
 
-      // 3. Check Status (200 OK or 201 Created)
       if (result.status === 200 || result.status === 201) {
         const data = result.data;
-
-        // Save token and role
         if (data.token) {
           localStorage.setItem('token', data.token);
           if (data.role) localStorage.setItem('role', data.role);
-
-          // Correctly access username from nesting if it exists, or fallback to formData
           const nameToStore = data.user?.username || data.username || formData.username;
           localStorage.setItem('user_name', nameToStore);
 
           toast.success(isLogin ? "Welcome back!" : "Account created successfully!");
 
-          // Dynamic Redirect
           setTimeout(() => {
             if (data.role === 'bus') {
               navigate('/bus-panel');
@@ -140,25 +131,19 @@ export default function AuthPage() {
           }, 1500);
         }
       } else {
-        // This block is for non-200/201 success codes if axios doesn't throw
         toast.error("Request failed with status: " + result.status);
       }
-
     } catch (error) {
       console.error("Login Error:", error);
-      // Handle Axios Error specifically to show backend message
       if (error.response && error.response.data) {
-        // If it's a validation error object (e.g., {"username": ["Exists"], "email": ["Exists"]})
         const errorData = error.response.data;
         if (typeof errorData === 'object' && !errorData.error && !errorData.message) {
-          // Create a list of messages from the object values
           const messages = Object.keys(errorData).map(key => {
             const msg = Array.isArray(errorData[key]) ? errorData[key][0] : errorData[key];
             return `${key.charAt(0).toUpperCase() + key.slice(1)}: ${msg}`;
           });
           toast.error(messages.join('\n'));
         } else {
-          // Standard error message
           const errorMsg = errorData.error || errorData.message || "An unexpected error occurred.";
           toast.error(typeof errorMsg === 'object' ? JSON.stringify(errorMsg) : errorMsg);
         }
@@ -175,7 +160,7 @@ export default function AuthPage() {
           <Col md={10} lg={9}>
             <Card className="auth-card shadow-lg">
               <Row className="g-0">
-
+                
                 {/* LEFT SIDE */}
                 <Col md={6} className="auth-brand-section">
                   <div className="auth-brand-icon-wrapper">
@@ -193,14 +178,13 @@ export default function AuthPage() {
                   </h2>
 
                   <Form onSubmit={handleSubmit}>
-
                     {!isLogin && (
                       <Form.Group className="mb-3">
                         <Form.Label className="fw-bold small d-flex align-items-center">
                           Username {renderStatusIcon(usernameStatus)}
                           {usernameStatus === 'taken' && <span className="text-danger small ms-2">Taken</span>}
                         </Form.Label>
-                        <Form.Control type="text" name="username" placeholder="Adamjohn" title="Username must start with a letter and be 4-15 characters long. Only letters and numbers allowed." pattern="^[A-Za-z][A-Za-z0-9]{3,14}$" className="auth-input" onChange={handleChange} required />
+                        <Form.Control type="text" name="username" placeholder="Adamjohn" pattern="^[A-Za-z][A-Za-z0-9]{3,14}$" className="auth-input" onChange={handleChange} required />
                       </Form.Group>
                     )}
 
@@ -223,7 +207,6 @@ export default function AuthPage() {
                           onChange={handleChange}
                           required
                           pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$"
-                          title="Password must be 8-16 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character."
                           onPaste={(e) => e.preventDefault()}
                           style={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
                         />
@@ -239,7 +222,25 @@ export default function AuthPage() {
                     {!isLogin && (
                       <Form.Group className="mb-3">
                         <Form.Label className="fw-bold small">Confirm Password</Form.Label>
-                        <Form.Control type="password" name="confirmPassword" title="Password must be 8-16 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character." onPaste={(e) => e.preventDefault()} pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$" placeholder="********" className="auth-input" onChange={handleChange} required />
+                        <InputGroup>
+                          <Form.Control 
+                            type={showConfirmPassword ? "text" : "password"} // <--- Dynamic type
+                            name="confirmPassword" 
+                            onPaste={(e) => e.preventDefault()} 
+                            pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$" 
+                            placeholder="********" 
+                            className="auth-input" 
+                            onChange={handleChange} 
+                            required 
+                            style={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
+                          />
+                          <InputGroup.Text
+                            onClick={() => setShowConfirmPassword(!showConfirmPassword)} // <--- Toggle function
+                            style={{ cursor: 'pointer', background: '#f8f9fa', border: 'none', borderTopRightRadius: '50px', borderBottomRightRadius: '50px' }}
+                          >
+                            {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
+                          </InputGroup.Text>
+                        </InputGroup>
                       </Form.Group>
                     )}
 
@@ -272,7 +273,6 @@ export default function AuthPage() {
                       Register your Bus
                     </p>
                   )}
-
                 </Col>
               </Row>
             </Card>

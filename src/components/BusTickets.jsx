@@ -1,25 +1,21 @@
 import React, { useState, useEffect } from 'react';
-import { Container, Row, Col, Card, Form, Button } from 'react-bootstrap';
 import { FaArrowLeft, FaQrcode, FaWallet, FaCheckCircle, FaCamera, FaRupeeSign, FaLock } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css'; 
 
-// Ensure you have added toggleBookingStatusAPI to your fetchApi.js as discussed
 import { updateUpiAPI, getBusProfileAPI, verifyTicketAPI, toggleBookingStatusAPI } from '../api/fetchApi'; 
 import './BusTickets.css';
 
 export default function BusTickets() {
   const navigate = useNavigate();
   
-  // State
   const [upiId, setUpiId] = useState('');
   const [earnings, setEarnings] = useState(0);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [manualTicketId, setManualTicketId] = useState('');
   const [isScannerOpen, setIsScannerOpen] = useState(false);
 
-  // --- 1. FETCH PROFILE ON LOAD ---
   useEffect(() => {
     loadProfile();
   }, []);
@@ -30,7 +26,6 @@ export default function BusTickets() {
         if(res.status === 200) {
             setUpiId(res.data.upi_id || '');
             setEarnings(res.data.total_earnings || 0);
-            // Ensure backend sends this boolean field
             setIsBookingOpen(res.data.is_booking_open); 
         }
     } catch (err) {
@@ -38,7 +33,6 @@ export default function BusTickets() {
     }
   };
 
-  // --- 2. TOGGLE BOOKING STATUS ---
   const handleToggleStatus = async () => {
     try {
         const res = await toggleBookingStatusAPI();
@@ -55,11 +49,10 @@ export default function BusTickets() {
     }
   };
 
-  // --- 3. LINK UPI ID ---
   const handleSaveUPI = async (e) => {
     e.preventDefault();
     if (!upiId.includes('@')) {
-        toast.error("Invalid UPI ID format (e.g. name@bank)");
+        toast.error("Invalid UPI ID format");
         return;
     }
     try {
@@ -68,193 +61,156 @@ export default function BusTickets() {
             toast.success("UPI ID Linked Successfully!");
         }
     } catch (err) {
-        toast.error("Failed to link UPI. Try again.");
+        toast.error("Failed to link UPI.");
     }
   };
 
-  // --- 4. VERIFY TICKET ---
   const handleVerifyTicket = async (e) => {
     e.preventDefault();
     if(manualTicketId.length < 5) {
         toast.error("Invalid Ticket ID");
         return;
     }
-
     try {
         const res = await verifyTicketAPI(manualTicketId);
-        
         if (res.status === 200) {
             toast.success("✅ Verified Successfully!");
-            toast.info(res.data.transfer_msg, {
-                position: "top-center",
-                autoClose: 4000
-            });
             setManualTicketId('');
             loadProfile(); 
         } else {
-             const msg = res.response?.data?.error || "Verification Failed";
-             toast.error("⚠️ " + msg);
+             toast.error("⚠️ Verification Failed");
         }
     } catch (error) {
-        const errMsg = error.response?.data?.error || "Verification Failed";
-        toast.error("❌ " + errMsg);
-    }
-  };
-
-  const toggleScanner = () => {
-    setIsScannerOpen(!isScannerOpen);
-    if (!isScannerOpen) {
-        toast.info("Camera started... (Simulation)");
+        toast.error("❌ Error");
     }
   };
 
   return (
-    <div className="tickets-wrapper">
-      
+    <div className="tickets-page-container">
       <ToastContainer position="top-right" autoClose={3000} />
 
-      {/* Header */}
-      <div className="tickets-header">
-        <Container className="py-3 tickets-header-content">
-            <div className="header-left-section">
-                <Button variant="light" className="me-3 rounded-circle shadow-sm" onClick={() => navigate('/bus-panel')}>
-                    <FaArrowLeft />
-                </Button>
-                <div>
-                    <h4 className="fw-bold mb-0 text-dark">Ticket Management</h4>
-                    
-                    {/* TOGGLE SWITCH */}
-                    <div className="d-flex align-items-center mt-1">
-                        <Form.Check 
-                            type="switch"
-                            id="booking-switch"
-                            checked={isBookingOpen}
-                            onChange={handleToggleStatus}
-                            label={
-                                <span className={`small fw-bold ${isBookingOpen ? 'text-success' : 'text-danger'}`}>
-                                    {isBookingOpen ? 'Booking Active' : 'Booking Paused'}
-                                </span>
-                            }
-                        />
-                    </div>
-                </div>
+      {/* Header Section */}
+      <header className="custom-tickets-header">
+        <div className="header-inner">
+          <div className="header-left">
+            <button className="back-circle-btn" onClick={() => navigate('/bus-panel')}>
+              <FaArrowLeft />
+            </button>
+            <div className="title-area">
+              <h2 className="main-title">Ticket Management</h2>
+              <div className="status-toggle">
+                <label className="switch">
+                  <input 
+                    type="checkbox" 
+                    checked={isBookingOpen} 
+                    onChange={handleToggleStatus} 
+                  />
+                  <span className="slider round"></span>
+                </label>
+                <span className={`status-text ${isBookingOpen ? 'active' : 'paused'}`}>
+                  {isBookingOpen ? 'Booking Active' : 'Booking Paused'}
+                </span>
+              </div>
             </div>
-            
-            {/* Earnings Badge */}
-            <div className="earnings-badge">
-                <small className="opacity-75 d-block" style={{fontSize: '0.7em', textTransform: 'uppercase', letterSpacing: '1px'}}>Total Earnings</small>
-                <div className="fw-bold fs-5"><FaRupeeSign size={16} className="mb-1"/> {earnings}</div>
+          </div>
+          
+          <div className="header-right">
+            <div className="earnings-pill">
+              <span className="pill-label">Total Earnings</span>
+              <div className="pill-value"><FaRupeeSign /> {earnings}</div>
             </div>
-        </Container>
-      </div>
+          </div>
+        </div>
+      </header>
 
-      <Container className="pb-5" style={{ maxWidth: '800px' }}>
+      <main className="tickets-main-content">
         
-        {/* --- SECTION 1: PAYMENT SETUP --- */}
-        <Card className="ticket-card">
-            <Card.Body className="p-4">
-                <div className="d-flex align-items-center mb-4">
-                    <div className="bg-light p-3 rounded-circle text-success me-3">
-                        <FaWallet size={24} />
-                    </div>
-                    <div>
-                        <h5 className="fw-bold mb-1">Link UPI</h5>
-                        <small className="text-muted">Required to receive ticket payments.</small>
-                    </div>
-                </div>
+        {/* UPI Linking Section */}
+        <section className="custom-card">
+          <div className="card-header-info">
+            <div className="icon-wrapper success-bg">
+              <FaWallet />
+            </div>
+            <div className="text-wrapper">
+              <h3>Link UPI</h3>
+              <p>Required to receive ticket payments.</p>
+            </div>
+          </div>
 
-                <Form onSubmit={handleSaveUPI}>
-                    <Form.Group>
-                        <Form.Label className="fw-bold small">Your UPI ID</Form.Label>
-                        <div className="d-flex gap-3">
-                            <Form.Control 
-                                type="text" 
-                                placeholder="e.g. bus@okicici" 
-                                value={upiId}
-                                onChange={(e) => setUpiId(e.target.value)}
-                                className="bg-light border-0 py-2 shadow-sm"
-                                style={{ flex: 1 }}
-                            />
-                            <Button variant="success" type="submit" className="px-4 fw-bold shadow-sm">
-                                Link ID
-                            </Button>
-                        </div>
-                    </Form.Group>
-                </Form>
+          <form className="inline-form" onSubmit={handleSaveUPI}>
+            <div className="input-group">
+              <label>Your UPI ID</label>
+              <div className="flex-row">
+                <input 
+                  type="text" 
+                  placeholder="e.g. bus@okicici" 
+                  value={upiId}
+                  onChange={(e) => setUpiId(e.target.value)}
+                />
+                <button type="submit" className="btn-primary-green">Link ID</button>
+              </div>
+            </div>
+          </form>
 
-                {upiId && (
-                    <div className="alert alert-success d-flex align-items-center py-2 mt-3 mb-0 rounded-3 border-0 shadow-sm">
-                        <FaCheckCircle className="me-2"/> 
-                        <span>Receiving funds at: <strong>{upiId}</strong></span>
-                    </div>
-                )}
-            </Card.Body>
-        </Card>
+          {upiId && (
+            <div className="info-alert">
+              <FaCheckCircle /> 
+              <span>Receiving at: <strong>{upiId}</strong></span>
+            </div>
+          )}
+        </section>
 
-        {/* --- SECTION 2: TICKET VERIFICATION --- */}
-        <Card className="ticket-card">
-            <Card.Body className="p-4">
-                <div className="d-flex align-items-center mb-4">
-                    <div className={`bg-light p-3 rounded-circle me-3 ${!upiId ? 'text-muted' : 'text-primary'}`}>
-                        {!upiId ? <FaLock size={24} /> : <FaQrcode size={24} />}
-                    </div>
-                    <div>
-                        <h5 className={`fw-bold mb-1 ${!upiId ? 'text-muted' : ''}`}>Scan & Earn</h5>
-                        <small className="text-muted">Verify passenger QR to release funds.</small>
-                    </div>
-                </div>
+        {/* Verification Section */}
+        <section className="custom-card">
+          <div className="card-header-info">
+            <div className={`icon-wrapper ${!upiId ? 'muted-bg' : 'primary-bg'}`}>
+              {!upiId ? <FaLock /> : <FaQrcode />}
+            </div>
+            <div className="text-wrapper">
+              <h3 className={!upiId ? 'muted-text' : ''}>Scan & Earn</h3>
+              <p>Verify passenger QR to release funds.</p>
+            </div>
+          </div>
 
-                {!upiId ? (
-                    // LOCKED STATE
-                    <div className="text-center py-5 bg-light rounded-3 border border-dashed text-muted">
-                        <FaLock size={30} className="mb-3 opacity-25" />
-                        <h6 className="fw-bold text-muted">Feature Locked</h6>
-                        <p className="small text-muted mb-0">Link your UPI ID above to unlock the scanner.</p>
-                    </div>
+          {!upiId ? (
+            <div className="locked-state">
+              <FaLock className="lock-icon" />
+              <h4>Feature Locked</h4>
+              <p>Link your UPI ID above to unlock the scanner.</p>
+            </div>
+          ) : (
+            <div className="verification-area">
+              <div className="scanner-placeholder" onClick={() => setIsScannerOpen(!isScannerOpen)}>
+                {!isScannerOpen ? (
+                  <>
+                    <FaCamera className="camera-icon" />
+                    <span>Tap to Activate Scanner</span>
+                  </>
                 ) : (
-                    // ACTIVE STATE
-                    <Row>
-                        <Col md={12} className="mb-3">
-                            <div 
-                                className="scanner-box" 
-                                onClick={toggleScanner}
-                            >
-                                {!isScannerOpen ? (
-                                    <>
-                                        <FaCamera size={40} className="mb-2 opacity-50" />
-                                        <span>Tap to Activate Scanner</span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <div className="spinner-border text-light mb-2" role="status"></div>
-                                        <small>Scanning...</small>
-                                    </>
-                                )}
-                            </div>
-                        </Col>
-                        
-                        <Col md={12}>
-                            <Form onSubmit={handleVerifyTicket}>
-                                <Form.Label className="fw-bold small">Manual Verification</Form.Label>
-                                <div className="d-flex gap-3">
-                                    <Form.Control 
-                                        placeholder="Enter Ticket ID (e.g. TKT-8842)" 
-                                        className="ticket-input"
-                                        value={manualTicketId}
-                                        onChange={(e) => setManualTicketId(e.target.value)}
-                                        style={{ flex: 1 }}
-                                    />
-                                    <Button variant="primary" type="submit" className="fw-bold shadow-sm px-4">
-                                        Verify
-                                    </Button>
-                                </div>
-                            </Form>
-                        </Col>
-                    </Row>
+                  <div className="loader-container">
+                    <div className="dot-loader"></div>
+                    <span>Scanning...</span>
+                  </div>
                 )}
-            </Card.Body>
-        </Card>
-      </Container>
+              </div>
+
+              <form className="manual-verify-form" onSubmit={handleVerifyTicket}>
+                <label className="input-label">Manual Verification</label>
+                <div className="flex-row">
+                  <input 
+                    type="text" 
+                    placeholder="Enter Ticket ID" 
+                    value={manualTicketId}
+                    onChange={(e) => setManualTicketId(e.target.value)}
+                  />
+                  <button type="submit" className="btn-primary-blue">Verify</button>
+                </div>
+              </form>
+            </div>
+          )}
+        </section>
+
+      </main>
     </div>
   );
 }

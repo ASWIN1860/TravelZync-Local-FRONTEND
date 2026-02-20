@@ -110,7 +110,7 @@ export default function Header() {
             <div className="brand-logo-wrapper">
               <img src={TravelSyncLogo} alt="TravelSync logo" className="brand-logo" />
             </div>
-            <span className="brand-text text-white">TravelSync</span>
+            <span className="brand-text text-white">TravelZync</span>
           </Navbar.Brand>
           <Navbar.Toggle aria-controls="basic-navbar-nav" />
           <Navbar.Collapse id="basic-navbar-nav">

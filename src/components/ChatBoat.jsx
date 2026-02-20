@@ -103,7 +103,7 @@ const Chatbot = () => {
               </span>
 
               <div>
-                <div className="bot-name">TravelSync AI</div>
+                <div className="bot-name">TravelZync AI</div>
 
                 {/* ✅ LIVE STATUS */}
                 <div className="status-indicator">

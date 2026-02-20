@@ -28,7 +28,7 @@ function App() {
   useEffect(() => {
     setTimeout(() => {
       setPreload(false)
-    }, 4000)
+    }, 2000)
   }, [])
 
   return (
@@ -38,10 +38,10 @@ function App() {
         <ChatBotIcon />
         <Routes>
           {/* --- CHANGE 1: Home is now the landing page --- */}
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={preload ? <Preload /> : <Home />} />
 
           {/* --- CHANGE 2: AuthPage is moved to '/login' --- */}
-          <Route path="/login" element={preload ? <Preload /> : <AuthPage />} />
+          <Route path="/login" element={ <AuthPage />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password/:uid/:token" element={<ResetPassword />} />
 

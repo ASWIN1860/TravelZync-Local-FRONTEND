@@ -329,20 +329,65 @@
 }
 
 /* Responsiveness */
-@media (max-width: 768px) {
-    .bus-info-grid {
-        grid-template-columns: 1fr;
-        /* Stack on mobile */
-        text-align: center;
+@media (max-width: 991px) {
+    .custom-container {
+        width: 100%;
+        padding: 0 15px;
     }
 
-    .location-display {
-        max-width: 100px;
-        margin: 0 auto;
+    .bus-info-grid {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: 1.5rem;
     }
 
     .journey-visual-section {
+        justify-content: center;
         margin: 1rem 0;
+    }
+
+    .location-display {
+        max-width: 150px;
+        margin: 0 auto;
+    }
+
+    .live-timeline-btn-custom {
+        width: 100%;
+        max-width: 250px;
+        margin: 0 auto;
+    }
+
+    .heart-button {
+        padding-left: 0;
+        text-align: center;
+    }
+}
+
+@media (max-width: 576px) {
+    .search-summary-title {
+        font-size: 1.1rem;
+    }
+
+    .bus-name-title {
+        font-size: 1.2rem;
+    }
+
+    .location-display {
+        font-size: 0.95rem;
+    }
+
+    .schedules-footer {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .schedule-badge-custom {
+        font-size: 0.75rem;
+        padding: 3px 10px;
+    }
+
+    .main-content {
+        padding: 1rem 0;
     }
 }
 

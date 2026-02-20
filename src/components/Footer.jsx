@@ -12,10 +12,10 @@ export default function Footer() {
            <Row>
              <Col md={4} className="mb-4">
                 <div className="footer-brand">
-                  <FaBus className="me-2" /> TravelSync
+                  <FaBus className="me-2" /> TravelZync
                 </div>
                 <p className="footer-text">
-                  @ 2026 TravelSync. All Right Reserved <br /> privacy / Terms
+                  @ 2026 TravelZync. All Right Reserved <br /> privacy / Terms
                 </p>
              </Col>
              <Col md={2} className="mb-3">

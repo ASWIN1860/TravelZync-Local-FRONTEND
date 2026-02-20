@@ -75,7 +75,8 @@
 @media (max-width: 991px) {
     .add-route-wrapper {
         min-height: 100vh;
-        /* Ensure vertical centering logic for tablet/mobile */
+        display: flex;
+        flex-direction: column;
     }
 
     .add-route-wrapper>.container {
@@ -83,36 +84,49 @@
         display: flex;
         flex-direction: column;
         justify-content: center;
+        padding: 2rem 1rem;
+    }
+
+    .ar-card {
+        width: 100%;
+        max-width: 650px;
+        padding: 2rem;
     }
 }
 
 @media (max-width: 576px) {
-    .add-route-wrapper {
-        overflow-x: hidden;
-    }
-
     .ar-header {
         flex-direction: column;
-        gap: 15px;
-        align-items: center;
+        gap: 12px;
+        text-align: center;
         padding: 1rem;
     }
 
     .ar-brand {
-        width: 100%;
-        justify-content: center;
+        font-size: 1.1rem;
+    }
+
+    .ar-brand-icon {
+        padding: 4px 8px;
     }
 
     .ar-card {
-        padding: 1.5rem;
-        width: 100%;
-        border-radius: 0 !important;
-        /* Allow card to be centered or full height depending on content */
-        margin-top: 1rem;
-        margin-bottom: 1rem;
+        padding: 1.25rem;
+        margin-top: 0;
+        margin-bottom: 0;
+        border-radius: 0.75rem !important;
     }
 
     .ar-save-btn {
-        font-size: 1rem !important;
+        font-size: 1.1rem !important;
+        padding: 0.6rem !important;
+    }
+
+    .h5 {
+        font-size: 1.1rem;
+    }
+
+    .form-label {
+        font-size: 0.9rem;
     }
 }
