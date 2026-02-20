@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Container, Row, Col, Card, Form, Button, InputGroup } from 'react-bootstrap';
-import { FaBusAlt, FaMapMarkerAlt, FaCheckCircle, FaTimesCircle, FaEye, FaEyeSlash } from 'react-icons/fa';
+import { Container, Row, Col, Card, Form, Button } from 'react-bootstrap';
+import { FaBusAlt, FaMapMarkerAlt, FaCheckCircle, FaTimesCircle } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
@@ -22,14 +22,12 @@ export default function BusRegister() {
     confirmPassword: ''
   });
 
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
+  // --- NEW: Availability States ---
   const [usernameStatus, setUsernameStatus] = useState(null);
   const [emailStatus, setEmailStatus] = useState(null);
   const [regNumberStatus, setRegNumberStatus] = useState(null);
 
-  // Availability Debounce Logic
+  // --- NEW: Debounce Logic ---
   useEffect(() => {
     const timer = setTimeout(() => {
       if (formData.username.length >= 4) checkAvailability('username', formData.username);
@@ -46,7 +44,9 @@ export default function BusRegister() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
+      // Validation: Min Length > 5 (at least 6 characters)
       if (formData.regNumber.length > 5) {
+        // Validation: Must contain both letters and numbers
         const hasLetter = /[A-Z]/.test(formData.regNumber);
         const hasNumber = /[0-9]/.test(formData.regNumber);
 
@@ -56,6 +56,7 @@ export default function BusRegister() {
           checkAvailability('reg_number', formData.regNumber);
         }
       } else if (formData.regNumber.length > 0) {
+        // Too short state
         setRegNumberStatus('too_short');
       } else {
         setRegNumberStatus(null);
@@ -90,21 +91,33 @@ export default function BusRegister() {
 
   const handleChange = (e) => {
     let { name, value } = e.target;
+
+    // Enforce Uppercase for Registration Number
     if (name === 'regNumber') {
       value = value.toUpperCase();
-      if (!/^[A-Z0-9]*$/.test(value)) return;
-      if (value.length > 12) return;
+      // Only allow Uppercase Letters and Numbers
+      if (!/^[A-Z0-9]*$/.test(value)) {
+        return; // Ignore invalid characters
+      }
+      // Enforce Max Length of 12
+      if (value.length > 12) {
+        return;
+      }
     }
+
     setFormData({ ...formData, [name]: value });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // 1. Password Check
     if (formData.password !== formData.confirmPassword) {
       toast.error("Passwords do not match!");
       return;
     }
 
+    // 2. Prepare Data (snake_case)
     const payload = {
       username: formData.username,
       email: formData.email,
@@ -114,30 +127,63 @@ export default function BusRegister() {
     };
 
     try {
+      // 3. Call API
       const result = await registerBusAPI(payload);
+      console.log(result)
+
+      // 4. Handle Success
       if (result.status === 200 || result.status === 201) {
         toast.success("Registration Successful! Please Log in.");
-        setTimeout(() => navigate('/'), 2000);
+        setTimeout(() => {
+          navigate('/');
+        }, 2000);
       } else {
-        handleApiError(result);
+        // 5. Handle Errors
+        if (result.response && result.response.data) {
+          const errorData = result.response.data;
+
+          // Check if it's a validation error object
+          if (typeof errorData === 'object' && !errorData.error && !errorData.message) {
+            const messages = Object.keys(errorData).map(key => {
+              const msg = Array.isArray(errorData[key]) ? errorData[key][0] : errorData[key];
+              // Convert snake_case to Title Case (e.g., bus_name -> Bus Name)
+              const fieldName = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+              return `${fieldName}: ${msg}`;
+            });
+            toast.error(messages.join('\n'));
+          } else {
+            // Standard error message or fallback
+            const errorMsg = errorData.error || errorData.message || JSON.stringify(errorData);
+            toast.error("Error: " + errorMsg);
+          }
+        } else {
+          toast.error("Network Error: Is the Backend running?");
+        }
       }
     } catch (error) {
-      handleApiError(error);
-    }
-  };
+      console.error("Registration Error:", error);
 
-  const handleApiError = (error) => {
-    const errorData = error.response?.data || error.data;
-    if (errorData && typeof errorData === 'object' && !errorData.error && !errorData.message) {
-      const messages = Object.keys(errorData).map(key => {
-        const msg = Array.isArray(errorData[key]) ? errorData[key][0] : errorData[key];
-        const fieldName = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-        return `${fieldName}: ${msg}`;
-      });
-      toast.error(messages.join('\n'));
-    } else {
-      const errorMsg = errorData?.error || errorData?.message || "An unexpected error occurred.";
-      toast.error(errorMsg);
+      // Improved Error Handling in Catch Block
+      if (error.response && error.response.data) {
+        const errorData = error.response.data;
+
+        // Check if it's a validation error object
+        if (typeof errorData === 'object' && !errorData.error && !errorData.message) {
+          const messages = Object.keys(errorData).map(key => {
+            const msg = Array.isArray(errorData[key]) ? errorData[key][0] : errorData[key];
+            // Convert snake_case to Title Case (e.g., bus_name -> Bus Name)
+            const fieldName = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+            return `${fieldName}: ${msg}`;
+          });
+          toast.error(messages.join('\n'));
+        } else {
+          // Standard error message or fallback
+          const errorMsg = errorData.error || errorData.message || JSON.stringify(errorData);
+          toast.error("Error: " + errorMsg);
+        }
+      } else {
+        toast.error("An unexpected error occurred.");
+      }
     }
   };
 
@@ -162,14 +208,12 @@ export default function BusRegister() {
                         Username {renderStatusIcon(usernameStatus)}
                         {usernameStatus === 'taken' && <span className="text-danger small ms-2">Taken</span>}
                       </Form.Label>
-                      <Form.Control type="text" name="username" value={formData.username} pattern="^[A-Za-z][A-Za-z0-9]{3,14}$" className="bus-reg-input" onChange={handleChange} required />
+                      <Form.Control type="text" name="username" value={formData.username} title="Username must start with a letter and be 4-15 characters long. Only letters and numbers allowed." pattern="^[A-Za-z][A-Za-z0-9]{3,14}$" className="bus-reg-input" onChange={handleChange} required />
                     </Form.Group>
-                    
                     <Form.Group className="mb-3">
                       <Form.Label className="fw-bold small">Bus Name</Form.Label>
-                      <Form.Control type="text" name="busName" value={formData.busName} pattern="^[A-Za-z]{2,15}$" className="bus-reg-input" onChange={handleChange} required />
+                      <Form.Control type="text" name="busName" value={formData.busName} pattern="^[A-Za-z]{2,15}$" title="Username must be 2-15 characters long and contain only uppercase and lowercase letters." className="bus-reg-input" onChange={handleChange} required />
                     </Form.Group>
-
                     <Form.Group className="mb-3">
                       <Form.Label className="fw-bold small d-flex align-items-center">
                         Registration Number {renderStatusIcon(regNumberStatus)}
@@ -177,7 +221,7 @@ export default function BusRegister() {
                         {regNumberStatus === 'invalid_format' && <span className="text-danger small ms-2">Must mix letters & numbers</span>}
                         {regNumberStatus === 'too_short' && <span className="text-danger small ms-2">Must be at least 6 characters</span>}
                       </Form.Label>
-                      <Form.Control type="text" name="regNumber" value={formData.regNumber} placeholder="KLXX1234" maxLength={12} pattern="^[A-Z0-9]+$" className="bus-reg-input" onChange={handleChange} required />
+                      <Form.Control type="text" name="regNumber" value={formData.regNumber} placeholder="KLXX1234" maxLength={12} pattern="^[A-Z0-9]+$" title="Only uppercase letters and numbers are allowed." className="bus-reg-input" onChange={handleChange} required />
                     </Form.Group>
 
                     <Form.Group className="mb-3">
@@ -187,63 +231,13 @@ export default function BusRegister() {
                       </Form.Label>
                       <Form.Control type="email" name="email" value={formData.email} className="bus-reg-input" onChange={handleChange} required />
                     </Form.Group>
-
-                    {/* --- Password Fields Stacked Vertically --- */}
                     <Row>
-                      <Col xs={12}>
-                        <Form.Group className="mb-3">
-                          <Form.Label className="fw-bold small">Password</Form.Label>
-                          <InputGroup>
-                            <Form.Control 
-                              type={showPassword ? "text" : "password"} 
-                              name="password" 
-                              value={formData.password} 
-                              pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$" 
-                              onPaste={(e) => e.preventDefault()} 
-                              className="bus-reg-input" 
-                              onChange={handleChange} 
-                              required 
-                              style={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
-                            />
-                            <InputGroup.Text 
-                              onClick={() => setShowPassword(!showPassword)}
-                              style={{ cursor: 'pointer', background: '#f8f9fa', border: 'none', borderTopRightRadius: '50px', borderBottomRightRadius: '50px' }}
-                            >
-                              {showPassword ? <FaEyeSlash /> : <FaEye />}
-                            </InputGroup.Text>
-                          </InputGroup>
-                        </Form.Group>
-                      </Col>
-
-                      <Col xs={12}>
-                        <Form.Group className="mb-3">
-                          <Form.Label className="fw-bold small">Confirm Password</Form.Label>
-                          <InputGroup>
-                            <Form.Control 
-                              type={showConfirmPassword ? "text" : "password"} 
-                              name="confirmPassword" 
-                              value={formData.confirmPassword} 
-                              pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$" 
-                              onPaste={(e) => e.preventDefault()} 
-                              className="bus-reg-input" 
-                              onChange={handleChange} 
-                              required 
-                              style={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
-                            />
-                            <InputGroup.Text 
-                              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                              style={{ cursor: 'pointer', background: '#f8f9fa', border: 'none', borderTopRightRadius: '50px', borderBottomRightRadius: '50px' }}
-                            >
-                              {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
-                            </InputGroup.Text>
-                          </InputGroup>
-                        </Form.Group>
-                      </Col>
+                      <Col md={6}><Form.Group className="mb-3"><Form.Label className="fw-bold small">Password</Form.Label><Form.Control type="password" name="password" value={formData.password} pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$" title="Password must be 8-16 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character." onPaste={(e) => e.preventDefault()} className="bus-reg-input" onChange={handleChange} required /></Form.Group></Col>
+                      <Col md={6}><Form.Group className="mb-3"><Form.Label className="fw-bold small">Confirm Password</Form.Label><Form.Control type="password" pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$" title="Password must be 8-16 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character." onPaste={(e) => e.preventDefault()} name="confirmPassword" value={formData.confirmPassword} className="bus-reg-input" onChange={handleChange} required /></Form.Group></Col>
                     </Row>
-
-                    <Button type="submit" className="bus-reg-btn">Register your Bus</Button>
+                    <Button type="submit" className="bus-reg-btn ">Register your Bus</Button>
                   </Form>
-                  <p className="text-center mt-2 small">or <span style={{ color: BRAND_RED, cursor: 'pointer', fontWeight: 'bold' }} onClick={() => navigate('/login')}>Log in</span></p>
+                  <p className="text-center mt-4 small">or <span style={{ color: BRAND_RED, cursor: 'pointer', fontWeight: 'bold' }} onClick={() => navigate('/login')}>Log in</span></p>
                 </Col>
               </Row>
             </Card>

@@ -269,7 +269,7 @@ export default function AuthPage() {
                   </p>
 
                   {isLogin && (
-                    <p className="text-center small mt-2 fw-bold text-secondary" style={{ cursor: 'pointer' }} onClick={() => navigate('/bus-register')}>
+                    <p className="text-center small mt-2 fw-bold text-danger" style={{ cursor: 'pointer' }} onClick={() => navigate('/bus-register')}>
                       Register your Bus
                     </p>
                   )}
