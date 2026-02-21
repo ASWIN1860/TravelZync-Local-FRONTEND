@@ -139,7 +139,7 @@ export default function BusTickets() {
 
           <form className="inline-form" onSubmit={handleSaveUPI}>
             <div className="input-group">
-              <label>Your UPI ID</label>
+              <label className='mt-3'>Your UPI ID</label>
               <div className="flex-row ms-3">
                 <input 
                   type="text" 
