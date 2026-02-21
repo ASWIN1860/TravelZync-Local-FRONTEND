@@ -53,11 +53,6 @@ export const verifyTicketAPI = (ticketId) => api.post('/api/bookings/verify/', {
 export const getUserTicketsAPI = () => api.get('/api/bookings/my-tickets/');
 
 // CHATBOT
-
-export const chatBotAPI = (question, language = "en") =>
-  api.post('/api/chatbot/chat/', {
-    question,
-    language
-  });
+export const chatBotAPI = (question, language = "en") => api.post('/api/chatbot/chat/', {question,language});
 
 export default api;

@@ -57,6 +57,11 @@ export default function Home() {
   const [allRoutes, setAllRoutes] = useState([]);
   const [loadingRoutes, setLoadingRoutes] = useState(false);
 
+  // speach recognition state
+  const [isListening, setIsListening] = useState(false);
+  const recognitionRef = useRef(null);
+
+
   // --- NEW: Redirect Bus Operator specific ---
   useEffect(() => {
     const role = localStorage.getItem("role");
@@ -178,6 +183,89 @@ export default function Home() {
     }
   };
 
+
+
+  //////speech recognition setup/////
+
+  useEffect(() => {
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      console.log("Speech recognition not supported");
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = "en-IN"; // Accurate for Indian English place names
+
+    recognition.onstart = () => setIsListening(true);
+    recognition.onend = () => setIsListening(false);
+    recognition.onerror = () => setIsListening(false);
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      console.log("Voice detected:", transcript);
+      parseVoiceCommand(transcript);
+    };
+
+    recognitionRef.current = recognition;
+  }, []);
+
+
+
+  const parseVoiceCommand = (text) => {
+    const cleaned = text
+      .toLowerCase()
+      .replace(/bus|buses|route|ticket|search|please/g, "")
+      .trim();
+
+    // Try matching: "from A to B"
+    const fromToPattern = /from\s+(.*?)\s+to\s+(.*)/i;
+    const simpleToPattern = /(.*?)\s+to\s+(.*)/i;
+
+    let from = "";
+    let to = "";
+
+    if (fromToPattern.test(cleaned)) {
+      const match = cleaned.match(fromToPattern);
+      from = match[1];
+      to = match[2];
+    } else if (simpleToPattern.test(cleaned)) {
+      const match = cleaned.match(simpleToPattern);
+      from = match[1];
+      to = match[2];
+    }
+
+    if (from && to) {
+      setFromLocation(capitalizeWords(from.trim()));
+      setToLocation(capitalizeWords(to.trim()));
+      setIsExpanded(true);
+    } else {
+      alert("Please say like: Kozhikode to Manjeri");
+    }
+  };
+
+  const capitalizeWords = (str) => {
+    return str
+      .split(" ")
+      .map(
+        (word) =>
+          word.charAt(0).toUpperCase() +
+          word.slice(1)
+      )
+      .join(" ");
+  };
+
+  const startListening = () => {
+    if (recognitionRef.current && !isListening) {
+      recognitionRef.current.start();
+    }
+  };
+
+
   return (
     <div className="home-container">
       <Header />
@@ -239,15 +327,34 @@ export default function Home() {
                       onClick={detectLocation}
                     />
                   )}
-                  <FaMicrophone style={{ fontSize: '25px' }} />
+
+
+                  <FaMicrophone
+                    onClick={() => {
+                      if (isListening) {
+                        stopListening();
+                      } else {
+                        startListening();
+                      }
+                    }}
+                    style={{
+                      fontSize: "25px",
+                      cursor: "pointer",
+                      color: isListening ? "#D32F2F" : "black",
+                    }}
+                  />
+
                   {!isExpanded && (
                     <Button
                       className="search-btn"
-                      onClick={() => setIsExpanded(true)}
+                      onClick={() => {
+                        setIsExpanded(true);
+                      }}
                     >
                       Search
                     </Button>
                   )}
+
 
                   {activeField === "from" && suggestions.length > 0 && (
                     <ListGroup
