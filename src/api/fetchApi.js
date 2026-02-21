@@ -45,6 +45,9 @@ export const deleteRouteAPI = (id) => api.delete(`/api/routes/delete/${id}/`);
 export const searchBusAPI = (from, to) => api.get(`/api/routes/search/?from=${from}&to=${to}`);
 export const getSuggestionsAPI = (query) => api.get(`/api/routes/suggestions/?q=${query}`);
 export const getTemplateViasAPI = (start, end) => api.get(`/api/routes/template-vias/?start=${start}&end=${end}`);
+export const toggleRouteStatusAPI = (routeId, status) => api.patch('/api/routes/toggle-route-status/', { route_id: routeId, status: status });
+export const toggleFavoriteAPI = (routeId) => api.post('/api/routes/toggle-favorite/', { route_id: routeId });
+export const myFavoritesAPI = () => api.get('/api/routes/my-favorites/');
 
 // BOOKINGS
 export const initiatePaymentAPI = (amount) => api.post('/api/bookings/initiate-payment/', { amount });
@@ -53,6 +56,6 @@ export const verifyTicketAPI = (ticketId) => api.post('/api/bookings/verify/', {
 export const getUserTicketsAPI = () => api.get('/api/bookings/my-tickets/');
 
 // CHATBOT
-export const chatBotAPI = (question, language = "en") => api.post('/api/chatbot/chat/', {question,language});
+export const chatBotAPI = (question, language = "en") => api.post('/api/chatbot/chat/', { question, language });
 
 export default api;

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { FaBus, FaClock, FaLongArrowAltRight, FaHeart, FaRupeeSign, FaCheckCircle, FaDownload, FaBan } from 'react-icons/fa';
-import { searchBusAPI, initiatePaymentAPI, verifyPaymentAPI } from '../api/fetchApi';
+import { searchBusAPI, initiatePaymentAPI, verifyPaymentAPI, toggleFavoriteAPI, myFavoritesAPI } from '../api/fetchApi';
 import jsPDF from 'jspdf';
 import QRCode from 'qrcode';
 import { toast } from 'react-toastify';
@@ -22,9 +22,10 @@ export default function SearchResults() {
 
     const [buses, setBuses] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [showModal, setShowModal] = useState(false); 
-    const [selectedRoute, setSelectedRoute] = useState(null); 
-    const [timelineData, setTimelineData] = useState([]); 
+    const [favorites, setFavorites] = useState([]);
+    const [showModal, setShowModal] = useState(false);
+    const [selectedRoute, setSelectedRoute] = useState(null);
+    const [timelineData, setTimelineData] = useState([]);
 
     const [showBookModal, setShowBookModal] = useState(false);
     const [bookingStep, setBookingStep] = useState('select');
@@ -38,7 +39,21 @@ export default function SearchResults() {
 
     useEffect(() => {
         fetchBuses();
+        fetchFavorites();
     }, [fromQuery, toQuery]);
+
+    const fetchFavorites = async () => {
+        const token = localStorage.getItem('token');
+        if (!token) return;
+        try {
+            const res = await myFavoritesAPI();
+            if (res.status === 200) {
+                setFavorites(res.data.map(route => route.id));
+            }
+        } catch (error) {
+            console.error("Failed to fetch favorites:", error);
+        }
+    };
 
     const fetchBuses = async () => {
         setLoading(true);
@@ -68,6 +83,30 @@ export default function SearchResults() {
         setShowModal(true);
     };
 
+    const handleToggleFavorite = async (routeId) => {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            toast.warning("⚠️ Please login to favorite routes.");
+            navigate('/login');
+            return;
+        }
+        try {
+            const res = await toggleFavoriteAPI(routeId);
+            if (res.status === 200 || res.status === 201) {
+                if (res.data.is_favorite) {
+                    setFavorites(prev => [...prev, routeId]);
+                    toast.success("Added to favorites!");
+                } else {
+                    setFavorites(prev => prev.filter(id => id !== routeId));
+                    toast.info("Removed from favorites.");
+                }
+            }
+        } catch (error) {
+            toast.error("Failed to update favorites.");
+            console.error(error);
+        }
+    };
+
     const handleBookClick = (bus) => {
         const token = localStorage.getItem('token');
         const role = localStorage.getItem('role');
@@ -81,6 +120,14 @@ export default function SearchResults() {
             return;
         }
 
+        if (bus.effective_status === 'closed_today') {
+            toast.error("Booking is closed for today on this route.");
+            return;
+        }
+        if (bus.effective_status === 'closed_permanently') {
+            toast.error("This route is permanently closed.");
+            return;
+        }
         if (bus.is_booking_open === false) {
             toast.error("Booking is currently closed for this bus.");
             return;
@@ -104,7 +151,7 @@ export default function SearchResults() {
             const fromIdx = bookingStops.findIndex(s => s.name === bookFrom);
             const toIdx = bookingStops.findIndex(s => s.name === bookTo);
             const stopsCount = Math.abs(toIdx - fromIdx);
-            setTicketPrice(stopsCount * 15 + 20); 
+            setTicketPrice(stopsCount * 15 + 20);
         }
     }, [bookFrom, bookTo, bookingStops]);
 
@@ -158,7 +205,7 @@ export default function SearchResults() {
         if (!generatedTicket) return;
         try {
             const doc = new jsPDF();
-            doc.setFillColor(211, 47, 47); 
+            doc.setFillColor(211, 47, 47);
             doc.rect(0, 0, 210, 40, 'F');
             doc.setTextColor(255, 255, 255);
             doc.setFontSize(22);
@@ -181,7 +228,7 @@ export default function SearchResults() {
             doc.text(`To: ${generatedTicket.to}`, 20, yPos);
 
             yPos += 20;
-            doc.setTextColor(0, 128, 0); 
+            doc.setTextColor(0, 128, 0);
             doc.text(`Amount Paid: ₹${generatedTicket.price}`, 20, yPos);
 
             const qrDataUrl = await QRCode.toDataURL(generatedTicket.id);
@@ -233,10 +280,21 @@ export default function SearchResults() {
                                     </div>
 
                                     <div className="action-section">
-                                        <button className="live-timeline-btn-custom" style={{borderRadius:'29px'}} onClick={() => handleShowTimeline(route)}>
+                                        <button
+                                            className={`live-timeline-btn-custom ${(!route.is_booking_open || route.effective_status !== 'active') ? 'disabled-btn' : ''}`}
+                                            style={{ borderRadius: '29px', opacity: (!route.is_booking_open || route.effective_status !== 'active') ? 0.6 : 1 }}
+                                            onClick={() => handleShowTimeline(route)}
+                                            disabled={!route.is_booking_open || route.effective_status !== 'active'}
+                                        >
                                             <IoLocationSharp className="btn-icon-inside" /> Track Bus
                                         </button>
-                                        <div className='heart-button btn btn-light '><FaHeart style={{color:"red"}}/></div>
+                                        <div
+                                            className='heart-button btn btn-light'
+                                            onClick={() => handleToggleFavorite(route.id)}
+                                            style={{ cursor: 'pointer' }}
+                                        >
+                                            <FaHeart style={{ color: favorites.includes(route.id) ? "red" : "#ccc" }} />
+                                        </div>
                                     </div>
                                 </div>
 
@@ -252,13 +310,16 @@ export default function SearchResults() {
                                         </div>
                                     </div>
                                     <div className="booking-btn-wrapper">
-                                        <button 
-                                            className={`take-ticket-btn  ${!route.is_booking_open ? 'disabled-btn' : ''}`}
+                                        <button
+                                            className={`take-ticket-btn  ${(!route.is_booking_open || route.effective_status !== 'active') ? 'disabled-btn' : ''}`}
                                             onClick={() => handleBookClick(route)}
-                                            disabled={!route.is_booking_open}
-                                            style={{borderRadius:'29px'}}
+                                            disabled={!route.is_booking_open || route.effective_status !== 'active'}
+                                            style={{ borderRadius: '29px' }}
                                         >
-                                            {route.is_booking_open ? <><IoTicketOutline /> Take Ticket</> : <><FaBan /> Closed</>}
+                                            {route.effective_status === 'closed_today' ? <><FaBan /> Closed Today</> :
+                                                route.effective_status === 'closed_permanently' ? <><FaBan /> Route Closed</> :
+                                                    !route.is_booking_open ? <><FaBan /> Closed</> :
+                                                        <><IoTicketOutline /> Take Ticket</>}
                                         </button>
                                     </div>
                                 </div>

@@ -30,8 +30,8 @@
 }
 
 .col-info { flex: 4; text-align: left; }
-.col-time { flex: 4; }
-.col-status { flex: 2; }
+.col-time { flex: 4; padding-left: 10px; }
+.col-status { flex: 2; text-align: center; }
 .col-action { flex: 2; text-align: right; }
 
 /* Custom Route Card */

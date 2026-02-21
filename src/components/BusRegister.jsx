@@ -25,6 +25,14 @@ export default function BusRegister() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
+  const [passwordCriteria, setPasswordCriteria] = useState({
+    length: false,
+    upper: false,
+    lower: false,
+    number: false,
+    special: false
+  });
+
   const [usernameStatus, setUsernameStatus] = useState(null);
   const [emailStatus, setEmailStatus] = useState(null);
   const [regNumberStatus, setRegNumberStatus] = useState(null);
@@ -88,6 +96,16 @@ export default function BusRegister() {
     return null;
   };
 
+  const validatePassword = (password) => {
+    setPasswordCriteria({
+      length: password.length >= 8,
+      upper: /[A-Z]/.test(password),
+      lower: /[a-z]/.test(password),
+      number: /[0-9]/.test(password),
+      special: /[@$!%*?&]/.test(password)
+    });
+  };
+
   const handleChange = (e) => {
     let { name, value } = e.target;
     if (name === 'regNumber') {
@@ -96,6 +114,9 @@ export default function BusRegister() {
       if (value.length > 12) return;
     }
     setFormData({ ...formData, [name]: value });
+    if (name === 'password') {
+      validatePassword(value);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -164,7 +185,7 @@ export default function BusRegister() {
                       </Form.Label>
                       <Form.Control type="text" name="username" value={formData.username} pattern="^[A-Za-z][A-Za-z0-9]{3,14}$" className="bus-reg-input" onChange={handleChange} required />
                     </Form.Group>
-                    
+
                     <Form.Group className="mb-3">
                       <Form.Label className="fw-bold small">Bus Name</Form.Label>
                       <Form.Control type="text" name="busName" value={formData.busName} pattern="^[A-Za-z]{2,15}$" className="bus-reg-input" onChange={handleChange} required />
@@ -194,24 +215,53 @@ export default function BusRegister() {
                         <Form.Group className="mb-3">
                           <Form.Label className="fw-bold small">Password</Form.Label>
                           <InputGroup>
-                            <Form.Control 
-                              type={showPassword ? "text" : "password"} 
-                              name="password" 
-                              value={formData.password} 
-                              pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$" 
-                              onPaste={(e) => e.preventDefault()} 
-                              className="bus-reg-input" 
-                              onChange={handleChange} 
-                              required 
+                            <Form.Control
+                              type={showPassword ? "text" : "password"}
+                              name="password"
+                              value={formData.password}
+                              pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$"
+                              onPaste={(e) => e.preventDefault()}
+                              className="bus-reg-input"
+                              onChange={handleChange}
+                              required
                               style={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
                             />
-                            <InputGroup.Text 
+                            <InputGroup.Text
                               onClick={() => setShowPassword(!showPassword)}
                               style={{ cursor: 'pointer', background: '#f8f9fa', border: 'none', borderTopRightRadius: '50px', borderBottomRightRadius: '50px' }}
                             >
                               {showPassword ? <FaEyeSlash /> : <FaEye />}
                             </InputGroup.Text>
                           </InputGroup>
+
+                          <div className="password-criteria mt-2 px-2">
+                            <small className="d-block text-muted mb-2 fw-bold" style={{ fontSize: '0.75rem' }}>Password must contain:</small>
+                            <div className="d-flex flex-wrap gap-2" style={{ fontSize: '0.7rem' }}>
+                              {Object.values(passwordCriteria).every(Boolean) ? (
+                                <span className="text-success fw-bold">
+                                  <FaCheckCircle className="me-1" /> All conditions met
+                                </span>
+                              ) : (
+                                <>
+                                  <span className={passwordCriteria.length ? "text-success fw-bold" : "text-muted"}>
+                                    {passwordCriteria.length ? <FaCheckCircle className="me-1" /> : <FaTimesCircle className="me-1 opacity-50" />} 8+ Chars
+                                  </span>
+                                  <span className={passwordCriteria.upper ? "text-success fw-bold" : "text-muted"}>
+                                    {passwordCriteria.upper ? <FaCheckCircle className="me-1" /> : <FaTimesCircle className="me-1 opacity-50" />} Uppercase
+                                  </span>
+                                  <span className={passwordCriteria.lower ? "text-success fw-bold" : "text-muted"}>
+                                    {passwordCriteria.lower ? <FaCheckCircle className="me-1" /> : <FaTimesCircle className="me-1 opacity-50" />} Lowercase
+                                  </span>
+                                  <span className={passwordCriteria.number ? "text-success fw-bold" : "text-muted"}>
+                                    {passwordCriteria.number ? <FaCheckCircle className="me-1" /> : <FaTimesCircle className="me-1 opacity-50" />} Number
+                                  </span>
+                                  <span className={passwordCriteria.special ? "text-success fw-bold" : "text-muted"}>
+                                    {passwordCriteria.special ? <FaCheckCircle className="me-1" /> : <FaTimesCircle className="me-1 opacity-50" />} Special (@$!%*?&)
+                                  </span>
+                                </>
+                              )}
+                            </div>
+                          </div>
                         </Form.Group>
                       </Col>
 
@@ -219,18 +269,18 @@ export default function BusRegister() {
                         <Form.Group className="mb-3">
                           <Form.Label className="fw-bold small">Confirm Password</Form.Label>
                           <InputGroup>
-                            <Form.Control 
-                              type={showConfirmPassword ? "text" : "password"} 
-                              name="confirmPassword" 
-                              value={formData.confirmPassword} 
-                              pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$" 
-                              onPaste={(e) => e.preventDefault()} 
-                              className="bus-reg-input" 
-                              onChange={handleChange} 
-                              required 
+                            <Form.Control
+                              type={showConfirmPassword ? "text" : "password"}
+                              name="confirmPassword"
+                              value={formData.confirmPassword}
+                              pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$"
+                              onPaste={(e) => e.preventDefault()}
+                              className="bus-reg-input"
+                              onChange={handleChange}
+                              required
                               style={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
                             />
-                            <InputGroup.Text 
+                            <InputGroup.Text
                               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                               style={{ cursor: 'pointer', background: '#f8f9fa', border: 'none', borderTopRightRadius: '50px', borderBottomRightRadius: '50px' }}
                             >
@@ -241,7 +291,13 @@ export default function BusRegister() {
                       </Col>
                     </Row>
 
-                    <Button type="submit" className="bus-reg-btn">Register your Bus</Button>
+                    <Button
+                      type="submit"
+                      className="bus-reg-btn"
+                      disabled={!Object.values(passwordCriteria).every(Boolean)}
+                    >
+                      Register your Bus
+                    </Button>
                   </Form>
                   <p className="text-center mt-2 small">or <span style={{ color: BRAND_RED, cursor: 'pointer', fontWeight: 'bold' }} onClick={() => navigate('/login')}>Log in</span></p>
                 </Col>

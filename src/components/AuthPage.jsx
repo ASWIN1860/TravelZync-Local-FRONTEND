@@ -22,14 +22,22 @@ export default function AuthPage() {
     password: '',
     confirmPassword: ''
   });
-  
+
+  const [passwordCriteria, setPasswordCriteria] = useState({
+    length: false,
+    upper: false,
+    lower: false,
+    number: false,
+    special: false
+  });
+
   // Password Visibility States
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false); // <--- NEW STATE
   const [rememberMe, setRememberMe] = useState(false);
 
   // Availability States
-  const [usernameStatus, setUsernameStatus] = useState(null); 
+  const [usernameStatus, setUsernameStatus] = useState(null);
   const [emailStatus, setEmailStatus] = useState(null);
 
   // Debounce Logic for Username
@@ -82,8 +90,22 @@ export default function AuthPage() {
     }
   }, []);
 
+  const validatePassword = (password) => {
+    setPasswordCriteria({
+      length: password.length >= 8,
+      upper: /[A-Z]/.test(password),
+      lower: /[a-z]/.test(password),
+      number: /[0-9]/.test(password),
+      special: /[@$!%*?&]/.test(password)
+    });
+  };
+
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+    if (name === 'password' && !isLogin) {
+      validatePassword(value);
+    }
   };
 
   const handleForgotPassword = () => {
@@ -160,7 +182,7 @@ export default function AuthPage() {
           <Col md={10} lg={9}>
             <Card className="auth-card shadow-lg">
               <Row className="g-0">
-                
+
                 {/* LEFT SIDE */}
                 <Col md={6} className="auth-brand-section">
                   <div className="auth-brand-icon-wrapper">
@@ -217,21 +239,52 @@ export default function AuthPage() {
                           {showPassword ? <FaEyeSlash /> : <FaEye />}
                         </InputGroup.Text>
                       </InputGroup>
+
+                      {!isLogin && (
+                        <div className="password-criteria mt-2 px-2">
+                          <small className="d-block text-muted mb-2 fw-bold" style={{ fontSize: '0.75rem' }}>Password must contain:</small>
+                          <div className="d-flex flex-wrap gap-2" style={{ fontSize: '0.7rem' }}>
+                            {Object.values(passwordCriteria).every(Boolean) ? (
+                              <span className="text-success fw-bold">
+                                <FaCheckCircle className="me-1" /> All conditions met
+                              </span>
+                            ) : (
+                              <>
+                                <span className={passwordCriteria.length ? "text-success fw-bold" : "text-muted"}>
+                                  {passwordCriteria.length ? <FaCheckCircle className="me-1" /> : <FaTimesCircle className="me-1 opacity-50" />} 8+ Chars
+                                </span>
+                                <span className={passwordCriteria.upper ? "text-success fw-bold" : "text-muted"}>
+                                  {passwordCriteria.upper ? <FaCheckCircle className="me-1" /> : <FaTimesCircle className="me-1 opacity-50" />} Uppercase
+                                </span>
+                                <span className={passwordCriteria.lower ? "text-success fw-bold" : "text-muted"}>
+                                  {passwordCriteria.lower ? <FaCheckCircle className="me-1" /> : <FaTimesCircle className="me-1 opacity-50" />} Lowercase
+                                </span>
+                                <span className={passwordCriteria.number ? "text-success fw-bold" : "text-muted"}>
+                                  {passwordCriteria.number ? <FaCheckCircle className="me-1" /> : <FaTimesCircle className="me-1 opacity-50" />} Number
+                                </span>
+                                <span className={passwordCriteria.special ? "text-success fw-bold" : "text-muted"}>
+                                  {passwordCriteria.special ? <FaCheckCircle className="me-1" /> : <FaTimesCircle className="me-1 opacity-50" />} Special (@$!%*?&)
+                                </span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      )}
                     </Form.Group>
 
                     {!isLogin && (
                       <Form.Group className="mb-3">
                         <Form.Label className="fw-bold small">Confirm Password</Form.Label>
                         <InputGroup>
-                          <Form.Control 
+                          <Form.Control
                             type={showConfirmPassword ? "text" : "password"} // <--- Dynamic type
-                            name="confirmPassword" 
-                            onPaste={(e) => e.preventDefault()} 
-                            pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$" 
-                            placeholder="********" 
-                            className="auth-input" 
-                            onChange={handleChange} 
-                            required 
+                            name="confirmPassword"
+                            onPaste={(e) => e.preventDefault()}
+                            pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$"
+                            placeholder="********"
+                            className="auth-input"
+                            onChange={handleChange}
+                            required
                             style={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
                           />
                           <InputGroup.Text
@@ -256,7 +309,11 @@ export default function AuthPage() {
                       </div>
                     )}
 
-                    <Button type="submit" className="auth-btn">
+                    <Button
+                      type="submit"
+                      className="auth-btn"
+                      disabled={!isLogin && !Object.values(passwordCriteria).every(Boolean)}
+                    >
                       {isLogin ? 'Log in' : 'Create Account'}
                     </Button>
                   </Form>

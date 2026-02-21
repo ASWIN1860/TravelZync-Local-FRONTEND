@@ -20,6 +20,7 @@ import ForgotPassword from './components/ForgotPassword';
 import ResetPassword from './components/ResetPassword';
 import Preload from './components/Preload';
 import MyTickets from './components/MyTickets';
+import MyBuses from './components/MyBuses';
 
 function App() {
 
@@ -41,7 +42,7 @@ function App() {
           <Route path="/" element={preload ? <Preload /> : <Home />} />
 
           {/* --- CHANGE 2: AuthPage is moved to '/login' --- */}
-          <Route path="/login" element={ <AuthPage />} />
+          <Route path="/login" element={<AuthPage />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password/:uid/:token" element={<ResetPassword />} />
 
@@ -53,6 +54,7 @@ function App() {
           <Route path="/search-results" element={<SearchResults />} />
           <Route path="/tickets" element={<TicketPages />} />
           <Route path="/my-tickets" element={<MyTickets />} />
+          <Route path="/my-buses" element={<MyBuses />} />
           <Route path="/bus-tickets" element={<BusTickets />} />
           <Route path="/chatbot" element={<ChatBoat />} />
 
