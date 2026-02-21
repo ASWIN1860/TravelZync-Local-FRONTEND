@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
-import { FaBus, FaClock, FaLongArrowAltRight } from 'react-icons/fa';
+import { FaBus, FaClock, FaLongArrowAltRight, FaHeart, FaRupeeSign, FaCheckCircle, FaDownload, FaBan } from 'react-icons/fa';
 import { searchBusAPI, initiatePaymentAPI, verifyPaymentAPI } from '../api/fetchApi';
 import jsPDF from 'jspdf';
 import QRCode from 'qrcode';
 import { toast } from 'react-toastify';
-import { FaHeart, FaRupeeSign, FaTicketAlt, FaCheckCircle, FaDownload, FaBan } from "react-icons/fa";
 import { IoTicketOutline } from "react-icons/io5";
 import { IoLocationSharp } from "react-icons/io5";
 import Header from './Header';
@@ -23,9 +22,9 @@ export default function SearchResults() {
 
     const [buses, setBuses] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [showModal, setShowModal] = useState(false);
-    const [selectedRoute, setSelectedRoute] = useState(null);
-    const [timelineData, setTimelineData] = useState([]);
+    const [showModal, setShowModal] = useState(false); 
+    const [selectedRoute, setSelectedRoute] = useState(null); 
+    const [timelineData, setTimelineData] = useState([]); 
 
     const [showBookModal, setShowBookModal] = useState(false);
     const [bookingStep, setBookingStep] = useState('select');
@@ -105,7 +104,7 @@ export default function SearchResults() {
             const fromIdx = bookingStops.findIndex(s => s.name === bookFrom);
             const toIdx = bookingStops.findIndex(s => s.name === bookTo);
             const stopsCount = Math.abs(toIdx - fromIdx);
-            setTicketPrice(stopsCount * 15 + 20);
+            setTicketPrice(stopsCount * 15 + 20); 
         }
     }, [bookFrom, bookTo, bookingStops]);
 
@@ -159,16 +158,14 @@ export default function SearchResults() {
         if (!generatedTicket) return;
         try {
             const doc = new jsPDF();
-            doc.setFillColor(211, 47, 47);
+            doc.setFillColor(211, 47, 47); 
             doc.rect(0, 0, 210, 40, 'F');
             doc.setTextColor(255, 255, 255);
             doc.setFontSize(22);
-            doc.setFont("helvetica", "bold");
             doc.text("TravelSync Bus Ticket", 105, 25, { align: "center" });
 
             doc.setTextColor(0, 0, 0);
             doc.setFontSize(14);
-            doc.setFont("helvetica", "normal");
             let yPos = 60;
             doc.text(`Ticket ID: ${generatedTicket.id}`, 20, yPos);
             yPos += 10;
@@ -177,32 +174,20 @@ export default function SearchResults() {
             doc.text(`Bus: ${generatedTicket.bus}`, 20, yPos);
 
             yPos += 20;
-            doc.setFont("helvetica", "bold");
             doc.text("Route Details:", 20, yPos);
             yPos += 10;
-            doc.setFont("helvetica", "normal");
             doc.text(`From: ${generatedTicket.from}`, 20, yPos);
             yPos += 10;
             doc.text(`To: ${generatedTicket.to}`, 20, yPos);
 
             yPos += 20;
-            doc.setFontSize(16);
-            doc.setTextColor(0, 128, 0);
+            doc.setTextColor(0, 128, 0); 
             doc.text(`Amount Paid: ₹${generatedTicket.price}`, 20, yPos);
 
-            const qrDataUrl = await QRCode.toDataURL(generatedTicket.id, { width: 150, margin: 1 });
+            const qrDataUrl = await QRCode.toDataURL(generatedTicket.id);
             doc.addImage(qrDataUrl, 'PNG', 130, 50, 60, 60);
-
-            doc.setFontSize(10);
-            doc.setTextColor(100, 100, 100);
-            doc.text("Thank you for traveling with TravelSync!", 105, 280, { align: "center" });
-
             doc.save(`Ticket_${generatedTicket.id}.pdf`);
-            toast.success("Ticket Downloaded!");
-        } catch (err) {
-            console.error("PDF Error:", err);
-            toast.error("Failed to generate PDF.");
-        }
+        } catch (err) { toast.error("Failed to generate PDF."); }
     };
 
     return (
@@ -221,9 +206,7 @@ export default function SearchResults() {
 
             <div className="custom-container main-content">
                 {loading ? (
-                    <div className="loader-container">
-                        <div className="custom-spinner"></div>
-                    </div>
+                    <div className="loader-container"><div className="custom-spinner"></div></div>
                 ) : buses.length > 0 ? (
                     <div className="bus-list">
                         {buses.map((route) => (
@@ -239,12 +222,10 @@ export default function SearchResults() {
                                             <div className="location-display">{route.start_location}</div>
                                             <small className="text-muted">{route.trips[0]?.start_time?.slice(0, 5)}</small>
                                         </div>
-
                                         <div className="bus-icon-wrapper-custom">
                                             <div className="visual-separator"></div>
                                             <FaBus className="bus-icon" />
                                         </div>
-
                                         <div className="journey-stop text-right">
                                             <div className="location-display">{route.end_location}</div>
                                             <small className="text-muted">{route.trips[0]?.end_time?.slice(0, 5)}</small>
@@ -252,20 +233,15 @@ export default function SearchResults() {
                                     </div>
 
                                     <div className="action-section">
-                                        <button
-                                            className="live-timeline-btn-custom"
-                                            onClick={() => handleShowTimeline(route)}
-                                        >
-                                            <IoLocationSharp style={{ paddingBottom: '2px' }} /> Track
+                                        <button className="live-timeline-btn-custom" style={{borderRadius:'29px'}} onClick={() => handleShowTimeline(route)}>
+                                            <IoLocationSharp className="btn-icon-inside" /> Track Bus
                                         </button>
-                                        <div className='heart-button btn btn-light border' title="Add to mybus">
-                                            <FaHeart style={{ color: 'red' }} />
-                                        </div>
+                                        <div className='heart-button btn btn-light '><FaHeart style={{color:"red"}}/></div>
                                     </div>
                                 </div>
 
                                 <div className="schedules-footer">
-                                    <div className="schedule-info-left">
+                                    <div className="schedule-info-group">
                                         <small className="schedule-label">Schedules:</small>
                                         <div className="badge-group">
                                             {route.trips.map((t, i) => (
@@ -275,17 +251,14 @@ export default function SearchResults() {
                                             ))}
                                         </div>
                                     </div>
-                                    <div className="booking-action-right">
-                                        <button
-                                            className={`btn btn-danger rounded-pill fw-bold ${!route.is_booking_open ? 'disabled' : ''}`}
+                                    <div className="booking-btn-wrapper">
+                                        <button 
+                                            className={`take-ticket-btn  ${!route.is_booking_open ? 'disabled-btn' : ''}`}
                                             onClick={() => handleBookClick(route)}
                                             disabled={!route.is_booking_open}
+                                            style={{borderRadius:'29px'}}
                                         >
-                                            {route.is_booking_open ? (
-                                                <><IoTicketOutline  /> Take Ticket</>
-                                            ) : (
-                                                <><FaBan /> Closed</>
-                                            )}
+                                            {route.is_booking_open ? <><IoTicketOutline /> Take Ticket</> : <><FaBan /> Closed</>}
                                         </button>
                                     </div>
                                 </div>
@@ -296,12 +269,12 @@ export default function SearchResults() {
                     <div className="no-results">
                         <FaBus className="empty-icon" />
                         <h4>No buses found.</h4>
-                        <Link className="back-btn text-decoration-none" to={'/'}>Go Back</Link>
+                        <Link className="back-btn" to={'/'}>Go Back</Link>
                     </div>
                 )}
             </div>
 
-            {/* Custom Modal - Timeline */}
+            {/* Timeline Modal */}
             {showModal && (
                 <div className="modal-overlay" onClick={() => setShowModal(false)}>
                     <div className="modal-content-custom" onClick={e => e.stopPropagation()}>
@@ -335,11 +308,11 @@ export default function SearchResults() {
 
             {/* Booking Modal */}
             {showBookModal && (
-                <div className="modal-overlay">
-                    <div className="modal-box">
+                <div className="modal-overlay" onClick={() => setShowBookModal(false)}>
+                    <div className="modal-box" onClick={e => e.stopPropagation()}>
                         <div className="modal-header-custom">
-                            <h3>{bookingStep === 'select' ? 'Generate Ticket' : 'Confirmed!'}</h3>
-                            <button className="close-x" onClick={() => setShowBookModal(false)}>&times;</button>
+                            <h3 className="m-0">{bookingStep === 'select' ? 'Generate Ticket' : 'Booking Confirmed!'}</h3>
+                            <button className="close-btn" onClick={() => setShowBookModal(false)}>&times;</button>
                         </div>
                         <div className="modal-body-custom">
                             {bookingStep === 'select' ? (
@@ -350,7 +323,7 @@ export default function SearchResults() {
                                             <label>Boarding</label>
                                             <select value={bookFrom} onChange={(e) => setBookFrom(e.target.value)}>
                                                 {bookingStops.map((stop, idx) => (
-                                                    <option key={idx} value={stop.name} disabled={stop.name === bookTo}>{stop.name}</option>
+                                                    <option key={idx} value={stop.name}>{stop.name}</option>
                                                 ))}
                                             </select>
                                         </div>
@@ -358,13 +331,13 @@ export default function SearchResults() {
                                             <label>Dropping</label>
                                             <select value={bookTo} onChange={(e) => setBookTo(e.target.value)}>
                                                 {bookingStops.map((stop, idx) => {
-                                                    const fromIndex = bookingStops.findIndex(s => s.name === bookFrom);
-                                                    return <option key={idx} value={stop.name} disabled={idx <= fromIndex}>{stop.name}</option>
+                                                    const fromIdx = bookingStops.findIndex(s => s.name === bookFrom);
+                                                    return <option key={idx} value={stop.name} disabled={idx <= fromIdx}>{stop.name}</option>
                                                 })}
                                             </select>
                                         </div>
                                     </div>
-                                    <div className="fare-footer mt-4">
+                                    <div className="fare-footer">
                                         <div className="fare-info">
                                             <small>Total Fare</small>
                                             <div className="price-tag"><FaRupeeSign />{ticketPrice}</div>
@@ -373,37 +346,27 @@ export default function SearchResults() {
                                     </div>
                                 </div>
                             ) : (
-                                <div className="success-step text-center py-4">
+                                <div className="success-step text-center">
                                     <FaCheckCircle className="text-success mb-3" style={{ fontSize: '3rem' }} />
                                     <h4>Payment Successful</h4>
-                                    <div className="ticket-success-card">
+                                    <div className="ticket-success-card text-start">
                                         <div className="ticket-success-header">
-                                            <h5 className="mb-0 fw-bold">{generatedTicket.bus}</h5>
-                                            <span className="badge bg-secondary">ID: {generatedTicket.id}</span>
+                                            <h5 className="mb-0 fw-bold">{generatedTicket?.bus}</h5>
                                         </div>
                                         <div className="ticket-success-body">
                                             <div className="ticket-info">
-                                                <div className="info-row">
-                                                    <span className="text-muted small">From:</span>
-                                                    <span className="fw-bold text-dark">{generatedTicket.from}</span>
-                                                </div>
-                                                <div className="info-row info-row-border">
-                                                    <span className="text-muted small">To:</span>
-                                                    <span className="fw-bold text-dark">{generatedTicket.to}</span>
-                                                </div>
-                                                <div className="info-row">
-                                                    <span className="text-muted small">Paid:</span>
-                                                    <strong className="text-success fs-5">₹{generatedTicket.price}</strong>
-                                                </div>
+                                                <div className="info-row"><span>From:</span> <strong>{generatedTicket?.from}</strong></div>
+                                                <div className="info-row"><span>To:</span> <strong>{generatedTicket?.to}</strong></div>
+                                                <div className="info-row"><span>Paid:</span> <strong className="text-success">₹{generatedTicket?.price}</strong></div>
                                             </div>
                                             <div className="ticket-qr">
-                                                <img src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${generatedTicket.id}`} alt="QR Code" />
+                                                <img src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${generatedTicket?.id}`} alt="QR" />
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="d-flex flex-wrap justify-content-center gap-3 mt-4">
-                                        <button className="btn btn-outline-secondary px-4 py-2" style={{ borderRadius: '25px' }} onClick={() => setShowBookModal(false)}>Close</button>
-                                        <button className="btn btn-danger px-4 py-2" style={{ borderRadius: '25px', backgroundColor: BRAND_RED }} onClick={handleDownloadPDF}><FaDownload className="me-2" /> Download PDF</button>
+                                    <div className="success-actions d-flex gap-2 justify-content-center mt-4">
+                                        <button className="btn-secondary-custom" onClick={() => setShowBookModal(false)}>Close</button>
+                                        <button className="btn-primary-custom" onClick={handleDownloadPDF}><FaDownload /> PDF</button>
                                     </div>
                                 </div>
                             )}

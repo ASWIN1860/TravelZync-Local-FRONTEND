@@ -1,235 +1,216 @@
 :root {
     --brand-red: #D32F2F;
+    --brand-dark: #212529;
     --bg-light: #f8f9fa;
     --text-muted: #6c757d;
+    --white: #ffffff;
 }
 
 .search-results-page {
     background-color: var(--bg-light);
     min-height: 100vh;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    overflow-x: hidden;
+    font-family: 'Inter', -apple-system, sans-serif;
 }
 
 .custom-container {
-    width: 95%;
+    width: 90%;
     max-width: 1100px;
     margin: 0 auto;
 }
 
-/* Header Summary Bar */
+/* Header & Summary */
 .search-summary-bar {
-    background-color: #212529;
-    color: white;
-    padding: 1rem 0;
-    text-align: center;
+    background-color: var(--brand-dark);
+    color: var(--white);
+    padding: 1.5rem 0;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
 }
 
-.search-summary-title {
-    margin: 0;
-    font-weight: 300;
-    font-size: 1.1rem;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
+.search-summary-title { 
+    margin: 0; 
+    font-weight: 400; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    gap: 12px;
 }
 
-.location-text {
-    font-weight: bold;
-    color: #ff5252;
-}
+.location-text { font-weight: 700; color: #ff5252; }
+.arrow-icon { opacity: 0.7; font-size: 0.9rem; }
 
-/* Bus Card */
+/* Main Bus List */
+.main-content { padding: 2.5rem 0; }
+.bus-list { display: flex; flex-direction: column; gap: 1.5rem; }
+
 .bus-card-custom {
-    background: white;
+    background: var(--white);
     border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    margin-bottom: 1.5rem;
-    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s;
 }
 
 .bus-info-grid {
     display: grid;
-    grid-template-columns: 1.2fr 2fr 1fr;
+    grid-template-columns: 1fr 2fr 1fr;
     align-items: center;
-    padding: 1.5rem;
+    padding: 1.8rem;
     gap: 1.5rem;
 }
 
-.bus-name-title {
-    margin: 0;
-    font-weight: 700;
-    color: #222;
-    font-size: 1.1rem;
-}
+/* Section 1: Bus Name */
+.bus-name-section { display: flex; flex-direction: column; }
+.bus-name-title { margin: 0 0 4px 0; font-size: 1.2rem; font-weight: 700; color: #333; }
+.route-id { color: var(--text-muted); font-size: 0.8rem; }
 
-/* Journey Visual */
-.journey-visual-section {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+/* Section 2: Journey Visual */
+.journey-visual-section { 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+    text-align: center;
 }
-
-.journey-stop {
-    flex: 1;
-    min-width: 0;
+.location-display { font-weight: 700; font-size: 1.05rem; color: #222; }
+.bus-icon-wrapper-custom { 
+    flex: 1; 
+    position: relative; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    margin: 0 15px;
 }
+.visual-separator { position: absolute; width: 100%; border-top: 2px dashed #e0e0e0; top: 50%; z-index: 1; }
+.bus-icon { background: var(--white); color: var(--brand-red); z-index: 2; padding: 0 10px;font-size: 35px; }
 
-.location-display {
-    font-weight: 700;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+/* Section 3: Action Buttons */
+.action-section { 
+    display: flex; 
+    flex-direction: column; 
+    align-items: flex-end; 
+    gap: 12px; 
 }
-
-.bus-icon-wrapper-custom {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 60px;
-}
-
-.visual-separator {
-    position: absolute;
-    width: 100%;
-    border-top: 2px dashed #ddd;
-    top: 50%;
-}
-
-.bus-icon {
-    background: white;
-    color: var(--brand-red);
-    z-index: 2;
-    padding: 0 5px;
-}
-
-/* Actions */
-.action-section {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 15px;
-}
-
 .live-timeline-btn-custom {
-    background: var(--brand-red);
-    color: white;
-    border: none;
-    padding: 8px 16px;
-    border-radius: 20px;
-    font-weight: bold;
-    white-space: nowrap;
-    cursor: pointer;
+    background-color: var(--brand-red); 
+    color: var(--white); 
+    border: none; 
+    padding: 10px 18px;
+    border-radius: 8px; 
+    font-weight: 600; 
+    cursor: pointer; 
+    display: flex; 
+    align-items: center; 
+    gap: 8px;
+    transition: 0.3s;
 }
+.btn-icon-inside { font-size: 1.2rem; }
+.heart-button { color: #ff5252; cursor: pointer; font-size: 1.2rem; }
 
-/* Footer & Schedules */
+/* Footer within Card */
 .schedules-footer {
-    padding: 1rem 1.5rem;
-    background: #fdfdfd;
-    border-top: 1px solid #eee;
+    padding: 1rem 1.8rem;
+    background: #fafafa;
+    border-top: 1px solid #f0f0f0;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
 }
 
-.schedule-info-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.badge-group {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
+.schedule-info-group { display: flex; align-items: center; gap: 12px; }
+.schedule-label { font-weight: 600; color: #555; }
+.badge-group { display: flex; gap: 8px; }
 .schedule-badge-custom {
-    background: #fff1f1;
-    color: var(--brand-red);
-    border: 1px solid #ffcccc;
-    padding: 3px 10px;
-    border-radius: 12px;
-    font-size: 0.8rem;
-    display: flex;
-    align-items: center;
-    gap: 4px;
+    background: #fff; 
+    color: var(--brand-red); 
+    border: 1px solid #ffcdd2;
+    padding: 4px 10px; 
+    border-radius: 6px; 
+    font-size: 0.85rem; 
+    display: flex; 
+    align-items: center; 
+    gap: 6px;
+    font-weight: 500;
 }
 
-.booking-action-right {
-    margin-left: auto; 
+.take-ticket-btn {
+    background: var(--brand-red); 
+    color: var(--white); 
+    border: none; 
+    padding: 10px 22px;
+    border-radius: 8px; 
+    font-weight: 700; 
+    cursor: pointer; 
+    display: flex; 
+    align-items: center; 
+    gap: 10px;
+    box-shadow: 0 2px 4px rgba(211, 47, 47, 0.2);
 }
+.disabled-btn { background: #bdbdbd; cursor: not-allowed; box-shadow: none; }
 
-/* ========================================== */
-/* RESPONSIVE DESIGN (CENTER ALIGNMENT)    */
-/* ========================================== */
+/* Timeline Modal Fixes */
+.modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.7); display: flex; justify-content: center; align-items: center; z-index: 2000; padding: 15px;
+}
+.modal-content-custom, .modal-box {
+    background: var(--white); width: 100%; max-width: 480px; border-radius: 16px; overflow: hidden; animation: slideUp 0.3s ease-out;
+}
+.modal-header-custom { 
+    padding: 1.2rem 1.5rem; 
+    border-bottom: 1px solid #eee; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+}
+.close-btn { background: none; border: none; font-size: 1.8rem; cursor: pointer; color: #999; }
+.modal-body-custom { padding: 1.5rem; max-height: 450px; overflow-y: auto; }
 
+.timeline-item { display: flex; gap: 15px; }
+.timeline-visual { display: flex; flex-direction: column; align-items: center; width: 20px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; z-index: 2; margin-top: 6px; }
+.line { width: 2px; flex-grow: 1; background: #e0e0e0; margin: 4px 0; }
+.timeline-text { padding-bottom: 20px; flex: 1; }
+.stop-name { font-weight: 600; font-size: 1rem; color: #333; }
+.stop-name.secondary { color: var(--text-muted); font-weight: 500; }
+.stop-time { color: var(--text-muted); font-size: 0.85rem; margin-top: 4px; display: block; }
+
+/* Booking Modal Elements */
+.input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+.input-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #666; }
+.input-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 0.95rem; }
+.fare-footer { background: #fff5f5; padding: 1.2rem; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; }
+.price-tag { font-size: 1.6rem; font-weight: 800; color: #2e7d32; }
+.pay-btn { background: #2e7d32; color: white; border: none; padding: 12px 24px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+
+/* Success Step */
+.ticket-success-card { background: #f9f9f9; border: 2px dashed #ddd; border-radius: 12px; padding: 1.2rem; margin-top: 1rem; }
+.ticket-success-body { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; }
+.info-row { margin-bottom: 8px; font-size: 0.95rem; }
+
+/* Buttons in Modals */
+.modal-footer-custom { padding: 1rem 1.5rem; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #eee; }
+.btn-primary-custom { background: var(--brand-red); color: var(--white); border: none; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+.btn-secondary-custom { background: #f5f5f5; color: #444; border: none; padding: 12px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+
+/* Empty & Loader */
+.no-results { text-align: center; padding: 4rem 1rem; }
+.empty-icon { font-size: 3.5rem; color: #ddd; margin-bottom: 1rem; }
+.back-btn { display: inline-block; margin-top: 15px; color: var(--brand-red); text-decoration: none; font-weight: 600; }
+.loader-container { text-align: center; padding: 5rem 0; }
+.custom-spinner { width: 45px; height: 45px; border: 4px solid #eee; border-top-color: var(--brand-red); border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; }
+
+/* Responsive Adjustments */
 @media (max-width: 850px) {
-    .bus-info-grid {
-        grid-template-columns: 1fr; 
-        text-align: center;         
-        gap: 1.2rem;
-    }
-
-    .journey-visual-section {
-        justify-content: center;
-        max-width: 400px;
-        margin: 0 auto;           
-    }
-
-    .journey-stop {
-        text-align: center !important; 
-    }
-
-    .action-section {
-        justify-content: center;   
-    }
-
-    .schedules-footer {
-        flex-direction: column;    
-        text-align: center;
-        gap: 20px;
-    }
-
-    .schedule-info-left {
-        flex-direction: column;
-        justify-content: center;
-    }
-
-    .badge-group {
-        justify-content: center;
-    }
-
-    .booking-action-right {
-        margin-left: 0;
-        display: flex;
-        justify-content: center;
-        text-align: center;
-    }
-
-    .booking-action-right button {
-        width: 100%;
-        max-width: 280px;        
-    }
+    .bus-info-grid { grid-template-columns: 1fr; text-align: center; padding: 1.5rem; }
+    .action-section { align-items: center; }
+    .bus-icon-wrapper-custom { display: none; }
+    .journey-visual-section { flex-direction: column; gap: 12px; }
+    .schedules-footer { flex-direction: column; gap: 20px; text-align: center; padding: 1.5rem; }
+    .schedule-info-group { flex-direction: column; }
+    .badge-group { justify-content: center; }
+    .take-ticket-btn { width: 100%; justify-content: center; }
+    .input-grid { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 480px) {
-    .input-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .location-display {
-        font-size: 0.9rem;
-    }
-
-    .bus-name-title {
-        font-size: 1rem;
-    }
-}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
