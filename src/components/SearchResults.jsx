@@ -23,11 +23,10 @@ export default function SearchResults() {
 
     const [buses, setBuses] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [showModal, setShowModal] = useState(false); // Map Modal
-    const [selectedRoute, setSelectedRoute] = useState(null); // Map Route
-    const [timelineData, setTimelineData] = useState([]); // Map Details
+    const [showModal, setShowModal] = useState(false);
+    const [selectedRoute, setSelectedRoute] = useState(null);
+    const [timelineData, setTimelineData] = useState([]);
 
-    // --- BOOKING MODAL STATE ---
     const [showBookModal, setShowBookModal] = useState(false);
     const [bookingStep, setBookingStep] = useState('select');
     const [selectedBus, setSelectedBus] = useState(null);
@@ -90,7 +89,6 @@ export default function SearchResults() {
         setSelectedBus(bus);
         setBookingStep('select');
 
-        // Construct stops path for dropdown
         const startNode = { name: bus.start_location, type: 'start' };
         const endNode = { name: bus.end_location, type: 'end' };
         const intermediateNodes = (bus.stop_list || []).map(s => ({ name: s.location_name, type: 'stop' }));
@@ -107,7 +105,7 @@ export default function SearchResults() {
             const fromIdx = bookingStops.findIndex(s => s.name === bookFrom);
             const toIdx = bookingStops.findIndex(s => s.name === bookTo);
             const stopsCount = Math.abs(toIdx - fromIdx);
-            setTicketPrice(stopsCount * 15 + 20); // Base calculation
+            setTicketPrice(stopsCount * 15 + 20);
         }
     }, [bookFrom, bookTo, bookingStops]);
 
@@ -161,15 +159,13 @@ export default function SearchResults() {
         if (!generatedTicket) return;
         try {
             const doc = new jsPDF();
-            // --- BRANDING HEADER ---
-            doc.setFillColor(211, 47, 47); // BRAND_RED
+            doc.setFillColor(211, 47, 47);
             doc.rect(0, 0, 210, 40, 'F');
             doc.setTextColor(255, 255, 255);
             doc.setFontSize(22);
             doc.setFont("helvetica", "bold");
             doc.text("TravelSync Bus Ticket", 105, 25, { align: "center" });
 
-            // --- TICKET DETAILS ---
             doc.setTextColor(0, 0, 0);
             doc.setFontSize(14);
             doc.setFont("helvetica", "normal");
@@ -191,14 +187,12 @@ export default function SearchResults() {
 
             yPos += 20;
             doc.setFontSize(16);
-            doc.setTextColor(0, 128, 0); // Green
+            doc.setTextColor(0, 128, 0);
             doc.text(`Amount Paid: ₹${generatedTicket.price}`, 20, yPos);
 
-            // --- QR CODE GENERATION ---
             const qrDataUrl = await QRCode.toDataURL(generatedTicket.id, { width: 150, margin: 1 });
             doc.addImage(qrDataUrl, 'PNG', 130, 50, 60, 60);
 
-            // Footer
             doc.setFontSize(10);
             doc.setTextColor(100, 100, 100);
             doc.text("Thank you for traveling with TravelSync!", 105, 280, { align: "center" });
@@ -235,13 +229,11 @@ export default function SearchResults() {
                         {buses.map((route) => (
                             <div className="bus-card-custom" key={route.id}>
                                 <div className="bus-info-grid">
-                                    {/* Bus Name Section */}
                                     <div className="bus-name-section">
                                         <h5 className="bus-name-title">{route.bus_name}</h5>
                                         <small className="route-id">Route ID: #{route.id}</small>
                                     </div>
 
-                                    {/* Journey Visual Section */}
                                     <div className="journey-visual-section">
                                         <div className="journey-stop text-left">
                                             <div className="location-display">{route.start_location}</div>
@@ -259,39 +251,40 @@ export default function SearchResults() {
                                         </div>
                                     </div>
 
-                                    {/* Button Section */}
-                                    <div className="action-section ">
+                                    <div className="action-section">
                                         <button
                                             className="live-timeline-btn-custom"
                                             onClick={() => handleShowTimeline(route)}
                                         >
-                                            <IoLocationSharp style={{ paddingBottom: '5px', fontSize: '23px' }} /> Track Bus
+                                            <IoLocationSharp style={{ paddingBottom: '2px' }} /> Track
                                         </button>
-                                        <div className='heart-button' data-bs-toggle="tooltip" data-bs-placement="top" title="Add to mybus"><FaHeart style={{ color: 'red' }} /></div>
+                                        <div className='heart-button btn btn-light border' title="Add to mybus">
+                                            <FaHeart style={{ color: 'red' }} />
+                                        </div>
                                     </div>
                                 </div>
 
-                                {/* Schedules */}
-                                <div className="schedules-footer  justify-between ">
-                                    <small className="schedule-label">Schedules:</small>
-                                    <div className="badge-group">
-                                        {route.trips.map((t, i) => (
-                                            <span key={i} className="schedule-badge-custom">
-                                                <FaClock /> {t.start_time?.slice(0, 5)}
-                                            </span>
-                                        ))}
+                                <div className="schedules-footer">
+                                    <div className="schedule-info-left">
+                                        <small className="schedule-label">Schedules:</small>
+                                        <div className="badge-group">
+                                            {route.trips.map((t, i) => (
+                                                <span key={i} className="schedule-badge-custom">
+                                                    <FaClock /> {t.start_time?.slice(0, 5)}
+                                                </span>
+                                            ))}
+                                        </div>
                                     </div>
-                                    <div >
+                                    <div className="booking-action-right">
                                         <button
                                             className={`btn btn-danger rounded-pill fw-bold ${!route.is_booking_open ? 'disabled' : ''}`}
-                                            style={{ marginLeft: '625px' }}
                                             onClick={() => handleBookClick(route)}
                                             disabled={!route.is_booking_open}
                                         >
                                             {route.is_booking_open ? (
-                                                <><IoTicketOutline />Take Ticket</>
+                                                <><IoTicketOutline  /> Take Ticket</>
                                             ) : (
-                                                <><FaBan />Closed</>
+                                                <><FaBan /> Closed</>
                                             )}
                                         </button>
                                     </div>
@@ -308,12 +301,12 @@ export default function SearchResults() {
                 )}
             </div>
 
-            {/* Custom Modal */}
+            {/* Custom Modal - Timeline */}
             {showModal && (
                 <div className="modal-overlay" onClick={() => setShowModal(false)}>
                     <div className="modal-content-custom" onClick={e => e.stopPropagation()}>
                         <div className="modal-header-custom">
-                            <h5>{selectedRoute?.bus_name} <small>Route Timeline</small></h5>
+                            <h5>{selectedRoute?.bus_name} <small>Timeline</small></h5>
                             <button className="close-btn" onClick={() => setShowModal(false)}>&times;</button>
                         </div>
                         <div className="modal-body-custom">
@@ -340,12 +333,12 @@ export default function SearchResults() {
                 </div>
             )}
 
-            {/* === BOOKING MODAL === */}
+            {/* Booking Modal */}
             {showBookModal && (
                 <div className="modal-overlay">
                     <div className="modal-box">
                         <div className="modal-header-custom">
-                            <h3>{bookingStep === 'select' ? 'Generate Ticket' : 'Booking Confirmed!'}</h3>
+                            <h3>{bookingStep === 'select' ? 'Generate Ticket' : 'Confirmed!'}</h3>
                             <button className="close-x" onClick={() => setShowBookModal(false)}>&times;</button>
                         </div>
                         <div className="modal-body-custom">
@@ -354,7 +347,7 @@ export default function SearchResults() {
                                     <h5 className="text-center text-danger fw-bold mb-4">{selectedBus?.bus_name}</h5>
                                     <div className="input-grid">
                                         <div className="input-group">
-                                            <label>Boarding Point</label>
+                                            <label>Boarding</label>
                                             <select value={bookFrom} onChange={(e) => setBookFrom(e.target.value)}>
                                                 {bookingStops.map((stop, idx) => (
                                                     <option key={idx} value={stop.name} disabled={stop.name === bookTo}>{stop.name}</option>
@@ -362,7 +355,7 @@ export default function SearchResults() {
                                             </select>
                                         </div>
                                         <div className="input-group">
-                                            <label>Dropping Point</label>
+                                            <label>Dropping</label>
                                             <select value={bookTo} onChange={(e) => setBookTo(e.target.value)}>
                                                 {bookingStops.map((stop, idx) => {
                                                     const fromIndex = bookingStops.findIndex(s => s.name === bookFrom);
@@ -408,7 +401,7 @@ export default function SearchResults() {
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="d-flex justify-content-center gap-3 mt-4">
+                                    <div className="d-flex flex-wrap justify-content-center gap-3 mt-4">
                                         <button className="btn btn-outline-secondary px-4 py-2" style={{ borderRadius: '25px' }} onClick={() => setShowBookModal(false)}>Close</button>
                                         <button className="btn btn-danger px-4 py-2" style={{ borderRadius: '25px', backgroundColor: BRAND_RED }} onClick={handleDownloadPDF}><FaDownload className="me-2" /> Download PDF</button>
                                     </div>
