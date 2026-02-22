@@ -171,14 +171,14 @@ export default function BusRegister() {
               <Row className="g-0">
                 <Col md={5} className="d-none d-md-flex bus-reg-brand">
                   <div style={{ fontSize: '4rem', marginBottom: '1rem' }}><FaBusAlt style={{ marginRight: '15px' }} /><FaMapMarkerAlt /></div>
-                  <h1 style={{ fontFamily: 'cursive', fontWeight: 'bold' }}>TravelSync</h1>
+                  <h1 style={{ fontFamily: 'cursive', fontWeight: 'bold' }}>TravelZync</h1>
                   <p className="text-white-50 mt-2 text-center">Partner with us.</p>
                 </Col>
 
                 <Col md={7} className="bus-reg-form-section">
                   <h3 className="bus-reg-title">Register your Bus</h3>
-                  <Form onSubmit={handleSubmit} className="mt-4">
-                    <Form.Group className="mb-3">
+                  <Form onSubmit={handleSubmit} className="mt-2">
+                    <Form.Group className="mb-2">
                       <Form.Label className="fw-bold small d-flex align-items-center">
                         Username {renderStatusIcon(usernameStatus)}
                         {usernameStatus === 'taken' && <span className="text-danger small ms-2">Taken</span>}
@@ -186,12 +186,12 @@ export default function BusRegister() {
                       <Form.Control type="text" name="username" value={formData.username} pattern="^[A-Za-z][A-Za-z0-9]{3,14}$" className="bus-reg-input" onChange={handleChange} required />
                     </Form.Group>
 
-                    <Form.Group className="mb-3">
+                    <Form.Group className="mb-2">
                       <Form.Label className="fw-bold small">Bus Name</Form.Label>
                       <Form.Control type="text" name="busName" value={formData.busName} pattern="^[A-Za-z]{2,15}$" className="bus-reg-input" onChange={handleChange} required />
                     </Form.Group>
 
-                    <Form.Group className="mb-3">
+                    <Form.Group className="mb-2">
                       <Form.Label className="fw-bold small d-flex align-items-center">
                         Registration Number {renderStatusIcon(regNumberStatus)}
                         {regNumberStatus === 'taken' && <span className="text-danger small ms-2">Taken</span>}
@@ -201,7 +201,7 @@ export default function BusRegister() {
                       <Form.Control type="text" name="regNumber" value={formData.regNumber} placeholder="KLXX1234" maxLength={12} pattern="^[A-Z0-9]+$" className="bus-reg-input" onChange={handleChange} required />
                     </Form.Group>
 
-                    <Form.Group className="mb-3">
+                    <Form.Group className="mb-2">
                       <Form.Label className="fw-bold small d-flex align-items-center">
                         Email {renderStatusIcon(emailStatus)}
                         {emailStatus === 'taken' && <span className="text-danger small ms-2">Taken</span>}
@@ -212,7 +212,7 @@ export default function BusRegister() {
                     {/* --- Password Fields Stacked Vertically --- */}
                     <Row>
                       <Col xs={12}>
-                        <Form.Group className="mb-3">
+                        <Form.Group className="mb-2">
                           <Form.Label className="fw-bold small">Password</Form.Label>
                           <InputGroup>
                             <Form.Control

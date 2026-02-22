@@ -5,7 +5,6 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 20px;
 }
 
 .auth-card {
@@ -114,10 +113,6 @@
 
 /* --- MOBILE & TABLET STACK VIEW (Below 768px) --- */
 @media (max-width: 767px) {
-    .auth-wrapper {
-        padding: 15px;
-    }
-
     .auth-card {
         max-width: 500px;
         margin: 0 auto;

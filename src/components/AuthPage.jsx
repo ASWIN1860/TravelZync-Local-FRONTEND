@@ -189,7 +189,7 @@ export default function AuthPage() {
                     <FaBusAlt />
                     <FaMapMarkerAlt />
                   </div>
-                  <h1 className="auth-brand-title">TravelSync</h1>
+                  <h1 className="auth-brand-title">TravelZync</h1>
                   <p className="auth-brand-subtitle">Your journey, perfectly synced.</p>
                 </Col>
 
@@ -273,7 +273,7 @@ export default function AuthPage() {
                     </Form.Group>
 
                     {!isLogin && (
-                      <Form.Group className="mb-3">
+                      <Form.Group className="mb-2">
                         <Form.Label className="fw-bold small">Confirm Password</Form.Label>
                         <InputGroup>
                           <Form.Control
