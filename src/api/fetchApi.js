@@ -48,6 +48,7 @@ export const getTemplateViasAPI = (start, end) => api.get(`/api/routes/template-
 export const toggleRouteStatusAPI = (routeId, status) => api.patch('/api/routes/toggle-route-status/', { route_id: routeId, status: status });
 export const toggleFavoriteAPI = (routeId) => api.post('/api/routes/toggle-favorite/', { route_id: routeId });
 export const myFavoritesAPI = () => api.get('/api/routes/my-favorites/');
+export const setNotificationAPI = (routeId, stopName, minutes) => api.post('/api/routes/notify/', { route_id: routeId, stop_name: stopName, notify_minutes: minutes });
 
 // BOOKINGS
 export const initiatePaymentAPI = (amount) => api.post('/api/bookings/initiate-payment/', { amount });

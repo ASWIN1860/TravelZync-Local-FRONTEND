@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { FaBus, FaClock, FaHeart, FaBan } from 'react-icons/fa';
+import { FaBus, FaClock, FaHeart, FaBan, FaBell } from 'react-icons/fa';
 import { IoLocationSharp } from "react-icons/io5";
 import { IoTicketOutline } from "react-icons/io5";
-import { myFavoritesAPI, toggleFavoriteAPI } from '../api/fetchApi';
+import { myFavoritesAPI, toggleFavoriteAPI, setNotificationAPI } from '../api/fetchApi';
 import { toast } from 'react-toastify';
+import { Modal, Button, Form } from 'react-bootstrap';
 import Header from './Header';
 import Footer from './Footer';
 import './SearchResults.css'; // Reusing styles
@@ -13,6 +14,13 @@ export default function MyBuses() {
     const navigate = useNavigate();
     const [buses, setBuses] = useState([]);
     const [loading, setLoading] = useState(true);
+
+    // Notification Modal States
+    const [showNotifyModal, setShowNotifyModal] = useState(false);
+    const [selectedBusForNotify, setSelectedBusForNotify] = useState(null);
+    const [notifyStop, setNotifyStop] = useState('');
+    const [notifyMinutes, setNotifyMinutes] = useState(15);
+    const [isSubmittingNotify, setIsSubmittingNotify] = useState(false);
 
     useEffect(() => {
         const token = localStorage.getItem('token');
@@ -55,6 +63,35 @@ export default function MyBuses() {
     const handleBookClick = (bus) => {
         // Navigate to booking/tickets flow with predefined params
         navigate(`/tickets?from=${bus.start_location}&to=${bus.end_location}`);
+    };
+
+    const handleOpenNotify = (bus) => {
+        setSelectedBusForNotify(bus);
+        setNotifyStop(bus.start_location); // default to start
+        setNotifyMinutes(15); // default to 15 mins
+        setShowNotifyModal(true);
+    };
+
+    const handleCloseNotify = () => {
+        setShowNotifyModal(false);
+        setSelectedBusForNotify(null);
+    };
+
+    const handleSubmitNotify = async (e) => {
+        e.preventDefault();
+        setIsSubmittingNotify(true);
+        try {
+            const res = await setNotificationAPI(selectedBusForNotify.id, notifyStop, notifyMinutes);
+            if (res.status === 200 || res.status === 201) {
+                toast.success(res.data.message || "Notification preference saved!");
+                handleCloseNotify();
+            }
+        } catch (error) {
+            toast.error(error.response?.data?.error || "Failed to save notification preference.");
+            console.error("Notify error:", error);
+        } finally {
+            setIsSubmittingNotify(false);
+        }
     };
 
     return (
@@ -125,9 +162,9 @@ export default function MyBuses() {
                                             ))}
                                         </div>
                                     </div>
-                                    <div className="booking-btn-wrapper">
+                                    <div className="booking-btn-wrapper d-flex gap-2">
                                         <button
-                                            className={`take-ticket-btn  ${(!route.is_booking_open || route.effective_status !== 'active') ? 'disabled-btn' : ''}`}
+                                            className={`take-ticket-btn ${(!route.is_booking_open || route.effective_status !== 'active') ? 'disabled-btn' : ''}`}
                                             onClick={() => handleBookClick(route)}
                                             disabled={!route.is_booking_open || route.effective_status !== 'active'}
                                             style={{ borderRadius: '29px' }}
@@ -136,6 +173,16 @@ export default function MyBuses() {
                                                 route.effective_status === 'closed_permanently' ? <><FaBan /> Route Closed</> :
                                                     !route.is_booking_open ? <><FaBan /> Closed</> :
                                                         <><IoTicketOutline /> Take Ticket</>}
+                                        </button>
+
+                                        {/* Notify Me Button - Only active routes */}
+                                        <button
+                                            className={`btn btn-outline-primary fw-bold d-flex align-items-center gap-1 ${route.effective_status !== 'active' ? 'disabled' : ''}`}
+                                            style={{ borderRadius: '29px', padding: '10px 20px' }}
+                                            onClick={() => handleOpenNotify(route)}
+                                            disabled={route.effective_status !== 'active'}
+                                        >
+                                            <FaBell /> Notify Me
                                         </button>
                                     </div>
                                 </div>
@@ -150,6 +197,61 @@ export default function MyBuses() {
                     </div>
                 )}
             </div>
+
+            {/* Notification Modal */}
+            <Modal show={showNotifyModal} onHide={handleCloseNotify} centered>
+                <Modal.Header closeButton className="bg-light">
+                    <Modal.Title className="fw-bold d-flex align-items-center gap-2">
+                        <FaBell className="text-primary" /> Setup Route Alert
+                    </Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    {selectedBusForNotify && (
+                        <Form onSubmit={handleSubmitNotify}>
+                            <p className="text-muted small mb-4">
+                                Receive an alert before <strong>{selectedBusForNotify.bus_name}</strong> reaches your selected stop.
+                            </p>
+
+                            <Form.Group className="mb-4">
+                                <Form.Label className="fw-bold">Select Stop Location</Form.Label>
+                                <Form.Select
+                                    value={notifyStop}
+                                    onChange={(e) => setNotifyStop(e.target.value)}
+                                    required
+                                >
+                                    <option value={selectedBusForNotify.start_location}>{selectedBusForNotify.start_location} (Start)</option>
+                                    {selectedBusForNotify.stop_list && selectedBusForNotify.stop_list.map((stop, idx) => (
+                                        <option key={idx} value={stop.location_name}>{stop.location_name}</option>
+                                    ))}
+                                    <option value={selectedBusForNotify.end_location}>{selectedBusForNotify.end_location} (Destination)</option>
+                                </Form.Select>
+                            </Form.Group>
+
+                            <Form.Group className="mb-4">
+                                <Form.Label className="fw-bold">Notify me before (Minutes)</Form.Label>
+                                <Form.Control
+                                    type="number"
+                                    min="1"
+                                    max="120"
+                                    value={notifyMinutes}
+                                    onChange={(e) => setNotifyMinutes(e.target.value)}
+                                    required
+                                />
+                                <Form.Text className="text-muted">
+                                    Example: Enter 15 to be notified 15 minutes before the bus arrives.
+                                </Form.Text>
+                            </Form.Group>
+
+                            <div className="d-flex justify-content-end gap-2 mt-4">
+                                <Button variant="light" onClick={handleCloseNotify}>Cancel</Button>
+                                <Button variant="primary" type="submit" disabled={isSubmittingNotify}>
+                                    {isSubmittingNotify ? 'Saving...' : 'Save Alert'}
+                                </Button>
+                            </div>
+                        </Form>
+                    )}
+                </Modal.Body>
+            </Modal>
 
             <Footer />
         </div>
