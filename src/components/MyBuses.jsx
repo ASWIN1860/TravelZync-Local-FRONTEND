@@ -177,7 +177,7 @@ export default function MyBuses() {
 
                                         {/* Notify Me Button - Only active routes */}
                                         <button
-                                            className={`btn btn-outline-primary fw-bold d-flex align-items-center gap-1 ${route.effective_status !== 'active' ? 'disabled' : ''}`}
+                                            className={`btn btn-outline-danger fw-bold d-flex align-items-center gap-1 ${route.effective_status !== 'active' ? 'disabled' : ''}`}
                                             style={{ borderRadius: '29px', padding: '10px 20px' }}
                                             onClick={() => handleOpenNotify(route)}
                                             disabled={route.effective_status !== 'active'}
@@ -202,7 +202,7 @@ export default function MyBuses() {
             <Modal show={showNotifyModal} onHide={handleCloseNotify} centered>
                 <Modal.Header closeButton className="bg-light">
                     <Modal.Title className="fw-bold d-flex align-items-center gap-2">
-                        <FaBell className="text-primary" /> Setup Route Alert
+                        <FaBell className="text-danger" /> Setup Route Alert
                     </Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
@@ -243,8 +243,8 @@ export default function MyBuses() {
                             </Form.Group>
 
                             <div className="d-flex justify-content-end gap-2 mt-4">
-                                <Button variant="light" onClick={handleCloseNotify}>Cancel</Button>
-                                <Button variant="primary" type="submit" disabled={isSubmittingNotify}>
+                                <Button variant="light rounded-pill" onClick={handleCloseNotify}>Cancel</Button>
+                                <Button variant="danger rounded-pill" type="submit" disabled={isSubmittingNotify}>
                                     {isSubmittingNotify ? 'Saving...' : 'Save Alert'}
                                 </Button>
                             </div>
