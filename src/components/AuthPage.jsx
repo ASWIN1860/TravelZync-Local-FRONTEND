@@ -96,7 +96,7 @@ export default function AuthPage() {
       upper: /[A-Z]/.test(password),
       lower: /[a-z]/.test(password),
       number: /[0-9]/.test(password),
-      special: /[@$!%*?&]/.test(password)
+      special: /[^A-Za-z0-9]/.test(password)
     });
   };
 
@@ -228,7 +228,6 @@ export default function AuthPage() {
                           className="auth-input"
                           onChange={handleChange}
                           required
-                          pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$"
                           onPaste={(e) => e.preventDefault()}
                           style={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
                         />
@@ -263,7 +262,7 @@ export default function AuthPage() {
                                   {passwordCriteria.number ? <FaCheckCircle className="me-1" /> : <FaTimesCircle className="me-1 opacity-50" />} Number
                                 </span>
                                 <span className={passwordCriteria.special ? "text-success fw-bold" : "text-muted"}>
-                                  {passwordCriteria.special ? <FaCheckCircle className="me-1" /> : <FaTimesCircle className="me-1 opacity-50" />} Special (@$!%*?&)
+                                  {passwordCriteria.special ? <FaCheckCircle className="me-1" /> : <FaTimesCircle className="me-1 opacity-50" />} Special Char
                                 </span>
                               </>
                             )}
@@ -280,7 +279,7 @@ export default function AuthPage() {
                             type={showConfirmPassword ? "text" : "password"} // <--- Dynamic type
                             name="confirmPassword"
                             onPaste={(e) => e.preventDefault()}
-                            pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$"
+                            pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,16}$"
                             placeholder="********"
                             className="auth-input"
                             onChange={handleChange}
