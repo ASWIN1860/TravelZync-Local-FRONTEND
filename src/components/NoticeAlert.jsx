@@ -4,6 +4,9 @@ import { getMyNoticesAPI } from '../api/fetchApi';
 import { useLocation } from 'react-router-dom';
 import { FaBell } from 'react-icons/fa';
 
+// Track displayed notices at the module level to avoid relying on toast.isActive
+const displayedNotices = new Set();
+
 export default function NoticeAlert() {
     const location = useLocation();
 
@@ -30,8 +33,10 @@ export default function NoticeAlert() {
             const unread = notices.find(n => !dismissedIDs.includes(n.id));
 
             if (unread) {
-                // If it's already on screen from Toastify, don't show another!
-                if (!toast.isActive(`notice-${unread.id}`)) {
+                // If we've already shown this notice in this session, skip!
+                if (!displayedNotices.has(unread.id)) {
+                    displayedNotices.add(unread.id);
+
                     const dateObj = new Date(unread.created_at);
                     const formatted_date = dateObj.toLocaleDateString() + ' ' + dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
