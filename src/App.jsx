@@ -21,6 +21,18 @@ import ResetPassword from './components/ResetPassword';
 import Preload from './components/Preload';
 import MyTickets from './components/MyTickets';
 import MyBuses from './components/MyBuses';
+import NoticeAlert from './components/NoticeAlert';
+
+// ADMIN PANEL IMPORTS
+import AdminLayout from './components/admin/AdminLayout';
+import AdminDashboard from './components/admin/AdminDashboard';
+import AdminUsers from './components/admin/AdminUsers';
+import AdminBuses from './components/admin/AdminBuses';
+import AdminRoutes from './components/admin/AdminRoutes';
+import AdminLocations from './components/admin/AdminLocations';
+import AdminTemplates from './components/admin/AdminTemplates';
+import AdminBookings from './components/admin/AdminBookings';
+import AdminNotice from './components/admin/AdminNotice';
 
 function App() {
 
@@ -36,6 +48,7 @@ function App() {
     <>
       <BrowserRouter>
         <ToastContainer position="top-center" autoClose={3000} />
+        <NoticeAlert />
         <ChatBotIcon />
         <Routes>
           {/* --- CHANGE 1: Home is now the landing page --- */}
@@ -57,6 +70,18 @@ function App() {
           <Route path="/my-buses" element={<MyBuses />} />
           <Route path="/bus-tickets" element={<BusTickets />} />
           <Route path="/chatbot" element={<ChatBoat />} />
+
+          {/* --- ADMIN PANEL ROUTES --- */}
+          <Route path="/admin-panel" element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="users" element={<AdminUsers />} />
+            <Route path="buses" element={<AdminBuses />} />
+            <Route path="routes" element={<AdminRoutes />} />
+            <Route path="locations" element={<AdminLocations />} />
+            <Route path="templates" element={<AdminTemplates />} />
+            <Route path="bookings" element={<AdminBookings />} />
+            <Route path="notice" element={<AdminNotice />} />
+          </Route>
 
         </Routes>
       </BrowserRouter>

@@ -147,6 +147,8 @@ export default function AuthPage() {
           setTimeout(() => {
             if (data.role === 'bus') {
               navigate('/bus-panel');
+            } else if (data.role === 'admin') {
+              navigate('/admin-panel');
             } else {
               navigate('/');
             }
