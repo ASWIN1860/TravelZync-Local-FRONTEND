@@ -63,7 +63,7 @@ export default function BusPanel() {
   const handleLogout = () => {
     localStorage.clear();
     toast.success("Logged out successfully");
-    navigate('/login');
+    navigate('/login', { replace: true });
   };
 
   return (
@@ -163,7 +163,7 @@ export default function BusPanel() {
                       {/* Status */}
                       <div className="grid-col status-col">
                         <div className="mobile-label">Status</div>
-                        <span 
+                        <span
                           className={`status-pill ${route.effective_status}`}
                           onClick={() => {
                             setSelectedRouteForStatus(route);

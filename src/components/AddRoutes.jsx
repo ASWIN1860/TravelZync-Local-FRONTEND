@@ -8,6 +8,9 @@ import './AddRoutes.css';
 
 const BRAND_RED = "#D32F2F";
 
+// --- CACHE FOR SUGGESTIONS ---
+const suggestionsCache = {};
+
 export default function AddRoutes() {
     const navigate = useNavigate();
 
@@ -83,6 +86,13 @@ export default function AddRoutes() {
             return;
         }
 
+        const cacheKey = `${value}_${bbox ? JSON.stringify(bbox) : 'nobbox'}`;
+
+        if (suggestionsCache[cacheKey]) {
+            setSuggestionsFunc(suggestionsCache[cacheKey]);
+            return;
+        }
+
         debounceTimeout.current = setTimeout(async () => {
             try {
                 // Fetch from Photon API (better autocomplete)
@@ -133,15 +143,18 @@ export default function AddRoutes() {
                     });
 
                     // Take top 5
-                    setSuggestionsFunc(filteredSuggestions.slice(0, 5));
+                    const top5 = filteredSuggestions.slice(0, 5);
+                    suggestionsCache[cacheKey] = top5;
+                    setSuggestionsFunc(top5);
                 } else {
+                    suggestionsCache[cacheKey] = [];
                     setSuggestionsFunc([]);
                 }
             } catch (error) {
                 console.error("Error fetching location:", error);
                 setSuggestionsFunc([]);
             }
-        }, 500); // 500ms debounce
+        }, 300); // 300ms debounce
     }
 
     const handleInputChange = (value, field) => {
@@ -174,8 +187,11 @@ export default function AddRoutes() {
     };
 
     // --- MANUAL ROUTE HANDLERS ---
+    const [selectedValidStop, setSelectedValidStop] = useState(false);
+
     const handleStopInputChange = (value) => {
         setNewStopName(value);
+        setSelectedValidStop(false);
 
         let bbox = null;
         if (startCoords && endCoords) {
@@ -194,13 +210,15 @@ export default function AddRoutes() {
 
     const handleSelectStopSuggestion = (place) => {
         setNewStopName(place.name);
+        setSelectedValidStop(true);
         setStopSuggestions([]);
     };
 
     const handleAddStop = () => {
-        if (newStopName.trim()) {
+        if (newStopName.trim() && selectedValidStop) {
             setManualStops([...manualStops, newStopName]);
             setNewStopName('');
+            setSelectedValidStop(false);
         }
     };
 
@@ -426,7 +444,7 @@ export default function AddRoutes() {
                                 value={newStopName}
                                 onChange={(e) => handleStopInputChange(e.target.value)}
                             />
-                            <Button variant="outline-primary" onClick={handleAddStop} disabled={!newStopName}>
+                            <Button variant="outline-primary" onClick={handleAddStop} disabled={!newStopName || !selectedValidStop}>
                                 <FaPlus />
                             </Button>
                         </InputGroup>

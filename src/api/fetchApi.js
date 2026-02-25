@@ -34,7 +34,6 @@ export const registerBusAPI = (data) => api.post('/api/accounts/register-bus/', 
 export const updateUpiAPI = (upiId) => api.post('/api/accounts/update-upi/', { upi_id: upiId });
 export const getBusProfileAPI = () => api.get('/api/accounts/profile/');
 export const getCurrentUserAPI = () => api.get('/api/accounts/me/'); // Generic User Profile
-export const getMyNoticesAPI = () => api.get('/api/accounts/my-notices/');
 export const toggleBookingStatusAPI = () => api.post('/api/accounts/toggle-status/');
 export const checkAvailabilityAPI = (param, value) => api.get(`/api/accounts/check-availability/?${param}=${value}`);
 export const forgotPasswordAPI = (email) => api.post('/api/accounts/forgot-password/', { email });
@@ -78,7 +77,5 @@ export const deleteAdminTemplateAPI = (id) => api.delete(`/api/admin/templates/$
 
 export const getAdminBookingsAPI = () => api.get('/api/admin/bookings/');
 export const deleteAdminBookingAPI = (id) => api.delete(`/api/admin/bookings/${id}/`);
-
-export const createAdminNoticeAPI = (data) => api.post('/api/admin/notices/', data);
 
 export default api;

@@ -55,7 +55,7 @@ export default function Header() {
     localStorage.removeItem('user_name');
     setUser(null);
     toast.success("Logged out successfully");
-    navigate('/login');
+    navigate('/login', { replace: true });
   };
 
   // --- 3. DEBOUNCED SEARCH ---
@@ -93,12 +93,6 @@ export default function Header() {
   };
 
   const handleShowSearch = () => {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      toast.info("🔒 Please Login to search & book tickets");
-      navigate('/login');
-      return;
-    }
     setShowSearch(true);
   };
 

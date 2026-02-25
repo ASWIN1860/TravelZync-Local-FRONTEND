@@ -21,7 +21,7 @@ import ResetPassword from './components/ResetPassword';
 import Preload from './components/Preload';
 import MyTickets from './components/MyTickets';
 import MyBuses from './components/MyBuses';
-import NoticeAlert from './components/NoticeAlert';
+import PrivateRoute from './components/PrivateRoute';
 
 // ADMIN PANEL IMPORTS
 import AdminLayout from './components/admin/AdminLayout';
@@ -32,7 +32,6 @@ import AdminRoutes from './components/admin/AdminRoutes';
 import AdminLocations from './components/admin/AdminLocations';
 import AdminTemplates from './components/admin/AdminTemplates';
 import AdminBookings from './components/admin/AdminBookings';
-import AdminNotice from './components/admin/AdminNotice';
 
 function App() {
 
@@ -48,7 +47,6 @@ function App() {
     <>
       <BrowserRouter>
         <ToastContainer position="top-center" autoClose={3000} />
-        <NoticeAlert />
         <ChatBotIcon />
         <Routes>
           {/* --- CHANGE 1: Home is now the landing page --- */}
@@ -60,19 +58,19 @@ function App() {
           <Route path="/reset-password/:uid/:token" element={<ResetPassword />} />
 
           {/* Other Routes remain the same */}
-          <Route path="/bus-register" element={<BusRegister />} />
-          <Route path="/bus-panel" element={<BusPanel />} />
-          <Route path="/add-bus-routes" element={<AddBusRoutes />} />
+          <Route path="/bus-register" element={<PrivateRoute><BusRegister /></PrivateRoute>} />
+          <Route path="/bus-panel" element={<PrivateRoute requiredRole="bus"><BusPanel /></PrivateRoute>} />
+          <Route path="/add-bus-routes" element={<PrivateRoute requiredRole="bus"><AddBusRoutes /></PrivateRoute>} />
 
           <Route path="/search-results" element={<SearchResults />} />
           <Route path="/tickets" element={<TicketPages />} />
           <Route path="/my-tickets" element={<MyTickets />} />
-          <Route path="/my-buses" element={<MyBuses />} />
-          <Route path="/bus-tickets" element={<BusTickets />} />
+          <Route path="/my-buses" element={<PrivateRoute><MyBuses /></PrivateRoute>} />
+          <Route path="/bus-tickets" element={<PrivateRoute requiredRole="bus"><BusTickets /></PrivateRoute>} />
           <Route path="/chatbot" element={<ChatBoat />} />
 
           {/* --- ADMIN PANEL ROUTES --- */}
-          <Route path="/admin-panel" element={<AdminLayout />}>
+          <Route path="/admin-panel" element={<PrivateRoute requiredRole="admin"><AdminLayout /></PrivateRoute>}>
             <Route index element={<AdminDashboard />} />
             <Route path="users" element={<AdminUsers />} />
             <Route path="buses" element={<AdminBuses />} />
@@ -80,7 +78,6 @@ function App() {
             <Route path="locations" element={<AdminLocations />} />
             <Route path="templates" element={<AdminTemplates />} />
             <Route path="bookings" element={<AdminBookings />} />
-            <Route path="notice" element={<AdminNotice />} />
           </Route>
 
         </Routes>

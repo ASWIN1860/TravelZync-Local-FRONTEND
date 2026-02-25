@@ -11,6 +11,7 @@ import './MyTickets.css';
 export default function MyTickets() {
     const [tickets, setTickets] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -18,10 +19,12 @@ export default function MyTickets() {
         const role = localStorage.getItem('role');
 
         if (!token) {
-            toast.info("Please login to view your tickets");
-            navigate('/login');
+            setIsAuthenticated(false);
+            setLoading(false);
             return;
         }
+
+        setIsAuthenticated(true);
 
         if (role === 'bus') {
             navigate('/bus-panel');
@@ -58,6 +61,17 @@ export default function MyTickets() {
                         <div className="text-center py-5">
                             <Spinner animation="border" variant="danger" />
                             <p className="mt-3 text-muted">Loading your tickets...</p>
+                        </div>
+                    ) : !isAuthenticated ? (
+                        <div className="d-flex flex-column align-items-center justify-content-center py-5">
+                            <div className="text-center p-5 shadow-sm bg-white rounded" style={{ maxWidth: '500px' }}>
+                                <FaTicketAlt className="text-danger mb-3" size={50} />
+                                <h3 className="fw-bold mb-3">Login Required</h3>
+                                <p className="text-muted mb-4">You need to be logged in to view your booked tickets. Please sign in to access your itinerary.</p>
+                                <button className="btn btn-danger px-4 py-2 fw-bold rounded-pill" onClick={() => navigate('/login')}>
+                                    Login to Continue
+                                </button>
+                            </div>
                         </div>
                     ) : tickets.length > 0 ? (
                         <Row className="justify-content-center">

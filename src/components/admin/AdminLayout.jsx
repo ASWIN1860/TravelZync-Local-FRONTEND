@@ -12,7 +12,7 @@ export default function AdminLayout() {
         localStorage.removeItem('token');
         localStorage.removeItem('role');
         localStorage.removeItem('user_name');
-        navigate('/login');
+        navigate('/login', { replace: true });
     };
 
     const navLinks = [
@@ -23,7 +23,6 @@ export default function AdminLayout() {
         { path: '/admin-panel/locations', icon: <FaMapMarkerAlt />, label: 'Locations' },
         { path: '/admin-panel/templates', icon: <FaClipboardList />, label: 'Templates' },
         { path: '/admin-panel/bookings', icon: <FaTicketAlt />, label: 'Bookings' },
-        { path: '/admin-panel/notice', icon: <FaBell />, label: 'Notice' },
     ];
 
     return (

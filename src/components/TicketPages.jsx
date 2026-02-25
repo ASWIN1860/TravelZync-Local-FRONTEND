@@ -20,6 +20,7 @@ export default function TicketPages() {
 
     const [buses, setBuses] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
 
     // --- BOOKING MODAL STATE ---
     const [showBookModal, setShowBookModal] = useState(false);
@@ -35,14 +36,16 @@ export default function TicketPages() {
     useEffect(() => {
         const token = localStorage.getItem('token');
         if (!token) {
-            toast.warning("⚠️ Please login to view tickets.");
-            navigate('/login');
+            setIsAuthenticated(false);
+            setLoading(false);
             return;
         }
+
+        setIsAuthenticated(true);
         if (fromQuery && toQuery) {
             fetchBuses();
         }
-    }, [fromQuery, toQuery, navigate]);
+    }, [fromQuery, toQuery]);
 
     const fetchBuses = async () => {
         setLoading(true);
@@ -193,125 +196,140 @@ export default function TicketPages() {
         <div className="ticket-page-root">
             <Header />
 
-            <div className="ticket-summary-bar">
-                <div className="custom-container">
-                    <h4 className="summary-text">
-                        Tickets: <span className="loc-hl">{fromQuery}</span> <FaArrowRight className="mx-2 icon-sm" /> <span className="loc-hl">{toQuery}</span>
-                    </h4>
-                </div>
-            </div>
-
-            <div className="custom-container main-content">
-                {loading ? (
-                    <div className="center-loader"><div className="loader-ring"></div></div>
-                ) : buses.length > 0 ? (
-                    <div className="bus-cards-list">
-                        {buses.map((bus) => (
-                            <div className="bus-ticket-card" key={bus.id}>
-                                <div className="bus-card-main">
-                                    <div className="bus-identity">
-                                        <h4 className="bus-name">{bus.bus_name}</h4>
-                                        <span className={`via-badge ${bus.via ? 'has-via' : 'direct'}`}>
-                                            {bus.via ? `Via ${bus.via}` : 'Direct'}
-                                        </span>
-                                    </div>
-
-                                    <div className="bus-route-visual">
-                                        <div className="route-node">
-                                            <div className="node-city">{bus.start_location}</div>
-                                            <small className="node-time">{bus.trips[0]?.start_time?.slice(0, 5)}</small>
-                                        </div>
-                                        <FaArrowRight className="route-arrow" />
-                                        <div className="route-node text-right">
-                                            <div className="node-city">{bus.end_location}</div>
-                                            <small className="node-time">{bus.trips[0]?.end_time?.slice(0, 5)}</small>
-                                        </div>
-                                    </div>
-
-                                    <div className="bus-action">
-                                        <button
-                                            className={`book-now-btn ${!bus.is_booking_open ? 'disabled' : ''}`}
-                                            onClick={() => handleBookClick(bus)}
-                                            disabled={!bus.is_booking_open}
-                                        >
-                                            {bus.is_booking_open ? (
-                                                <><FaTicketAlt /> Book Ticket</>
-                                            ) : (
-                                                <><FaBan /> Closed</>
-                                            )}
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
+            {!isAuthenticated ? (
+                <div className="custom-container d-flex flex-column align-items-center justify-content-center" style={{ minHeight: '60vh' }}>
+                    <div className="text-center p-5 shadow-sm bg-white rounded" style={{ maxWidth: '500px' }}>
+                        <FaTicketAlt className="text-danger mb-3" size={50} />
+                        <h3 className="fw-bold mb-3">Login Required</h3>
+                        <p className="text-muted mb-4">You need to be logged in to search for buses and book tickets. Please sign in to continue your journey.</p>
+                        <button className="btn btn-danger px-4 py-2 fw-bold rounded-pill" onClick={() => navigate('/login')}>
+                            Login to Continue
+                        </button>
                     </div>
-                ) : (
-                    <div className="no-data"><h4>No buses found for this route.</h4></div>
-                )}
-            </div>
-
-            {/* === CUSTOM MODAL === */}
-            {showBookModal && (
-                <div className="modal-overlay">
-                    <div className="modal-box">
-                        <div className="modal-header-custom">
-                            <h3>{bookingStep === 'select' ? 'Generate Ticket' : 'Booking Confirmed!'}</h3>
-                            <button className="close-x" onClick={() => setShowBookModal(false)}>&times;</button>
+                </div>
+            ) : (
+                <>
+                    <div className="ticket-summary-bar">
+                        <div className="custom-container">
+                            <h4 className="summary-text">
+                                Tickets: <span className="loc-hl">{fromQuery}</span> <FaArrowRight className="mx-2 icon-sm" /> <span className="loc-hl">{toQuery}</span>
+                            </h4>
                         </div>
-                        <div className="modal-body-custom">
-                            {bookingStep === 'select' ? (
-                                <div className="selection-step">
-                                    <div className="input-grid">
-                                        <div className="input-group">
-                                            <label>Boarding Point</label>
-                                            <select value={bookFrom} onChange={(e) => setBookFrom(e.target.value)}>
-                                                {bookingStops.map((stop, idx) => (
-                                                    <option key={idx} value={stop.name} disabled={stop.name === bookTo}>{stop.name}</option>
-                                                ))}
-                                            </select>
-                                        </div>
-                                        <div className="input-group">
-                                            <label>Dropping Point</label>
-                                            <select value={bookTo} onChange={(e) => setBookTo(e.target.value)}>
-                                                {bookingStops.map((stop, idx) => {
-                                                    const fromIndex = bookingStops.findIndex(s => s.name === bookFrom);
-                                                    return <option key={idx} value={stop.name} disabled={idx <= fromIndex}>{stop.name}</option>
-                                                })}
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div className="fare-footer">
-                                        <div className="fare-info">
-                                            <small>Total Fare</small>
-                                            <div className="price-tag"><FaRupeeSign />{ticketPrice}</div>
-                                        </div>
-                                        <button className="pay-btn" onClick={handleConfirmPay}>Pay & Book</button>
-                                    </div>
-                                </div>
-                            ) : (
-                                <div className="success-step text-center">
-                                    <FaCheckCircle className="success-icon" />
-                                    <h4>Payment Successful</h4>
-                                    <div className="final-ticket">
-                                        <img src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${generatedTicket.id}`} alt="QR" />
-                                        <div className="ticket-details">
-                                            <h5>Ticket ID: <span>{generatedTicket.id}</span></h5>
-                                            <p>{generatedTicket.from} → {generatedTicket.to}</p>
-                                            <div className="ticket-bottom">
-                                                <span>Date: {generatedTicket.date}</span>
-                                                <strong className="text-success">₹{generatedTicket.price}</strong>
+                    </div>
+
+                    <div className="custom-container main-content">
+                        {loading ? (
+                            <div className="center-loader"><div className="loader-ring"></div></div>
+                        ) : buses.length > 0 ? (
+                            <div className="bus-cards-list">
+                                {buses.map((bus) => (
+                                    <div className="bus-ticket-card" key={bus.id}>
+                                        <div className="bus-card-main">
+                                            <div className="bus-identity">
+                                                <h4 className="bus-name">{bus.bus_name}</h4>
+                                                <span className={`via-badge ${bus.via ? 'has-via' : 'direct'}`}>
+                                                    {bus.via ? `Via ${bus.via}` : 'Direct'}
+                                                </span>
+                                            </div>
+
+                                            <div className="bus-route-visual">
+                                                <div className="route-node">
+                                                    <div className="node-city">{bus.start_location}</div>
+                                                    <small className="node-time">{bus.trips[0]?.start_time?.slice(0, 5)}</small>
+                                                </div>
+                                                <FaArrowRight className="route-arrow" />
+                                                <div className="route-node text-right">
+                                                    <div className="node-city">{bus.end_location}</div>
+                                                    <small className="node-time">{bus.trips[0]?.end_time?.slice(0, 5)}</small>
+                                                </div>
+                                            </div>
+
+                                            <div className="bus-action">
+                                                <button
+                                                    className={`book-now-btn ${!bus.is_booking_open ? 'disabled' : ''}`}
+                                                    onClick={() => handleBookClick(bus)}
+                                                    disabled={!bus.is_booking_open}
+                                                >
+                                                    {bus.is_booking_open ? (
+                                                        <><FaTicketAlt /> Book Ticket</>
+                                                    ) : (
+                                                        <><FaBan /> Closed</>
+                                                    )}
+                                                </button>
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="modal-actions">
-                                        <button className="btn-outline" onClick={() => setShowBookModal(false)}>Close</button>
-                                        <button className="btn-danger" onClick={handleDownloadPDF}><FaDownload /> PDF</button>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="no-data"><h4>No buses found for this route.</h4></div>
+                        )}
                     </div>
-                </div>
+
+                    {/* === CUSTOM MODAL === */}
+                    {showBookModal && (
+                        <div className="modal-overlay">
+                            <div className="modal-box">
+                                <div className="modal-header-custom">
+                                    <h3>{bookingStep === 'select' ? 'Generate Ticket' : 'Booking Confirmed!'}</h3>
+                                    <button className="close-x" onClick={() => setShowBookModal(false)}>&times;</button>
+                                </div>
+                                <div className="modal-body-custom">
+                                    {bookingStep === 'select' ? (
+                                        <div className="selection-step">
+                                            <div className="input-grid">
+                                                <div className="input-group">
+                                                    <label>Boarding Point</label>
+                                                    <select value={bookFrom} onChange={(e) => setBookFrom(e.target.value)}>
+                                                        {bookingStops.map((stop, idx) => (
+                                                            <option key={idx} value={stop.name} disabled={stop.name === bookTo}>{stop.name}</option>
+                                                        ))}
+                                                    </select>
+                                                </div>
+                                                <div className="input-group">
+                                                    <label>Dropping Point</label>
+                                                    <select value={bookTo} onChange={(e) => setBookTo(e.target.value)}>
+                                                        {bookingStops.map((stop, idx) => {
+                                                            const fromIndex = bookingStops.findIndex(s => s.name === bookFrom);
+                                                            return <option key={idx} value={stop.name} disabled={idx <= fromIndex}>{stop.name}</option>
+                                                        })}
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div className="fare-footer">
+                                                <div className="fare-info">
+                                                    <small>Total Fare</small>
+                                                    <div className="price-tag"><FaRupeeSign />{ticketPrice}</div>
+                                                </div>
+                                                <button className="pay-btn" onClick={handleConfirmPay}>Pay & Book</button>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <div className="success-step text-center">
+                                            <FaCheckCircle className="success-icon" />
+                                            <h4>Payment Successful</h4>
+                                            <div className="final-ticket">
+                                                <img src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${generatedTicket.id}`} alt="QR" />
+                                                <div className="ticket-details">
+                                                    <h5>Ticket ID: <span>{generatedTicket.id}</span></h5>
+                                                    <p>{generatedTicket.from} → {generatedTicket.to}</p>
+                                                    <div className="ticket-bottom">
+                                                        <span>Date: {generatedTicket.date}</span>
+                                                        <strong className="text-success">₹{generatedTicket.price}</strong>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div className="modal-actions">
+                                                <button className="btn-outline" onClick={() => setShowBookModal(false)}>Close</button>
+                                                <button className="btn-danger" onClick={handleDownloadPDF}><FaDownload /> PDF</button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </>
             )}
 
             <Footer />
