@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { FaBus, FaClock, FaLongArrowAltRight, FaHeart, FaRupeeSign, FaCheckCircle, FaDownload, FaBan } from 'react-icons/fa';
-import { searchBusAPI, initiatePaymentAPI, verifyPaymentAPI, toggleFavoriteAPI, myFavoritesAPI } from '../api/fetchApi';
+import { searchBusAPI, initiatePaymentAPI, verifyPaymentAPI, toggleFavoriteAPI, myFavoritesAPI, getLiveBusLocationAPI } from '../api/fetchApi';
 import jsPDF from 'jspdf';
 import QRCode from 'qrcode';
 import { toast } from 'react-toastify';
@@ -26,6 +26,7 @@ export default function SearchResults() {
     const [showModal, setShowModal] = useState(false);
     const [selectedRoute, setSelectedRoute] = useState(null);
     const [timelineData, setTimelineData] = useState([]);
+    const [busLocation, setBusLocation] = useState(null);
 
     const [showBookModal, setShowBookModal] = useState(false);
     const [bookingStep, setBookingStep] = useState('select');
@@ -41,6 +42,31 @@ export default function SearchResults() {
         fetchBuses();
         fetchFavorites();
     }, [fromQuery, toQuery]);
+
+    useEffect(() => {
+        let interval;
+        if (showModal && selectedRoute) {
+            fetchLiveLocation(selectedRoute.id);
+            interval = setInterval(() => {
+                fetchLiveLocation(selectedRoute.id);
+            }, 5000);
+        }
+        return () => {
+            if (interval) clearInterval(interval);
+            if (!showModal) setBusLocation(null);
+        };
+    }, [showModal, selectedRoute]);
+
+    const fetchLiveLocation = async (routeId) => {
+        try {
+            const res = await getLiveBusLocationAPI(routeId);
+            if (res.status === 200) {
+                setBusLocation({ lat: res.data.lat, lng: res.data.lng });
+            }
+        } catch (error) {
+            console.log("No live location available yet.");
+        }
+    };
 
     const fetchFavorites = async () => {
         const token = localStorage.getItem('token');
@@ -71,13 +97,15 @@ export default function SearchResults() {
 
     const handleShowTimeline = (route) => {
         setSelectedRoute(route);
-        const start = { name: route.start_location, type: 'start', time: route.trips[0]?.start_time?.slice(0, 5) };
+        const start = { name: route.start_location, type: 'start', time: route.trips[0]?.start_time?.slice(0, 5), lat: route.start_lat, lng: route.start_lng };
         const intermediates = (route.stop_list || []).map(stop => ({
             name: stop.location_name,
             type: 'stop',
-            time: ''
+            time: '',
+            lat: stop.lat,
+            lng: stop.lng
         }));
-        const end = { name: route.end_location, type: 'end', time: route.trips[0]?.end_time?.slice(0, 5) };
+        const end = { name: route.end_location, type: 'end', time: route.trips[0]?.end_time?.slice(0, 5), lat: route.end_lat, lng: route.end_lng };
 
         setTimelineData([start, ...intermediates, end]);
         setShowModal(true);
@@ -237,6 +265,31 @@ export default function SearchResults() {
         } catch (err) { toast.error("Failed to generate PDF."); }
     };
 
+    const getDistance = (lat1, lon1, lat2, lon2) => {
+        if (!lat1 || !lon1 || !lat2 || !lon2) return Infinity;
+        const R = 6371;
+        const dLat = (lat2 - lat1) * (Math.PI / 180);
+        const dLon = (lon2 - lon1) * (Math.PI / 180);
+        const a =
+            Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return R * c;
+    };
+
+    let closestStopIndex = -1;
+    if (busLocation) {
+        let minDistance = Infinity;
+        timelineData.forEach((stop, idx) => {
+            const dist = getDistance(busLocation.lat, busLocation.lng, stop.lat, stop.lng);
+            if (dist < minDistance) {
+                minDistance = dist;
+                closestStopIndex = idx;
+            }
+        });
+    }
+
     return (
         <div className="search-results-page">
             <Header />
@@ -355,6 +408,11 @@ export default function SearchResults() {
                                     <div className="timeline-text">
                                         <div className={`stop-name ${stop.type === 'stop' ? 'secondary' : ''}`}>{stop.name}</div>
                                         {stop.time && <small className="stop-time"><FaClock /> {stop.time}</small>}
+                                        {closestStopIndex === index && (
+                                            <div className="live-bus-badge mt-1 text-danger fw-bold" style={{ fontSize: '0.9rem', display: 'flex', alignItems: 'center' }}>
+                                                <FaBus className="me-2" /> Live: Bus is near here
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             ))}

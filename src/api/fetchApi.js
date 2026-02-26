@@ -38,6 +38,7 @@ export const toggleBookingStatusAPI = () => api.post('/api/accounts/toggle-statu
 export const checkAvailabilityAPI = (param, value) => api.get(`/api/accounts/check-availability/?${param}=${value}`);
 export const forgotPasswordAPI = (email) => api.post('/api/accounts/forgot-password/', { email });
 export const resetPasswordAPI = (data) => api.patch('/api/accounts/reset-password-confirm/', data);
+export const updateBusLocationAPI = (lat, lng) => api.post('/api/accounts/update-location/', { lat, lng });
 // ROUTES
 export const addRouteAPI = (data) => api.post('/api/routes/add/', data);
 export const getRoutesAPI = () => api.get('/api/routes/get/');
@@ -49,6 +50,7 @@ export const toggleRouteStatusAPI = (routeId, status) => api.patch('/api/routes/
 export const toggleFavoriteAPI = (routeId) => api.post('/api/routes/toggle-favorite/', { route_id: routeId });
 export const myFavoritesAPI = () => api.get('/api/routes/my-favorites/');
 export const setNotificationAPI = (routeId, stopName, minutes) => api.post('/api/routes/notify/', { route_id: routeId, stop_name: stopName, notify_minutes: minutes });
+export const getLiveBusLocationAPI = (routeId) => api.get(`/api/routes/live-location/${routeId}/`);
 
 // BOOKINGS
 export const initiatePaymentAPI = (amount) => api.post('/api/bookings/initiate-payment/', { amount });

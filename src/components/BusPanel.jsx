@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { FaBus, FaPlus, FaClock, FaArrowRight, FaMapMarkerAlt, FaTicketAlt, FaTrash } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { getRoutesAPI, deleteRouteAPI, toggleRouteStatusAPI } from '../api/fetchApi';
+import { getRoutesAPI, deleteRouteAPI, toggleRouteStatusAPI, updateBusLocationAPI } from '../api/fetchApi';
 import './BusPanel.css';
 
 export default function BusPanel() {
@@ -17,6 +17,28 @@ export default function BusPanel() {
 
   useEffect(() => {
     fetchRoutes();
+
+    // Broadcast location every 10 seconds for live tracking
+    const locationInterval = setInterval(() => {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          async (position) => {
+            try {
+              const { latitude, longitude } = position.coords;
+              await updateBusLocationAPI(latitude, longitude);
+            } catch (error) {
+              console.error("Error broadcasting live location:", error);
+            }
+          },
+          (error) => {
+            console.error("Geolocation error:", error);
+          },
+          { enableHighAccuracy: true }
+        );
+      }
+    }, 10000);
+
+    return () => clearInterval(locationInterval);
   }, []);
 
   const fetchRoutes = async () => {
