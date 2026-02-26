@@ -66,8 +66,12 @@ export default function Home() {
   useEffect(() => {
     const role = localStorage.getItem("role");
     const token = localStorage.getItem("token");
-    if (token && role === "bus") {
-      navigate("/bus-panel");
+    if (token) {
+      if (role === "bus") {
+        navigate("/bus-panel");
+      } else if (role === "admin") {
+        navigate("/admin-panel");
+      }
     }
   }, [navigate]);
 

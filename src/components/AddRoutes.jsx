@@ -16,8 +16,10 @@ export default function AddRoutes() {
 
     const [startLoc, setStartLoc] = useState('');
     const [startCoords, setStartCoords] = useState(null);
+    const [startLocationData, setStartLocationData] = useState(null);
     const [endLoc, setEndLoc] = useState('');
     const [endCoords, setEndCoords] = useState(null);
+    const [endLocationData, setEndLocationData] = useState(null);
     const [viaRoute, setViaRoute] = useState('');
     const [viaOptions, setViaOptions] = useState([]);
 
@@ -35,6 +37,7 @@ export default function AddRoutes() {
     const [manualVia, setManualVia] = useState('');
     const [manualStops, setManualStops] = useState([]);
     const [newStopName, setNewStopName] = useState('');
+    const [newStopData, setNewStopData] = useState(null);
     const [stopSuggestions, setStopSuggestions] = useState([]);
 
     // --- DEBUGGING LOGIC HERE ---
@@ -128,7 +131,9 @@ export default function AddRoutes() {
                         return {
                             name: name,
                             displayName: displayName,
-                            coords: feature.geometry.coordinates // [lon, lat]
+                            coords: feature.geometry.coordinates, // [lon, lat]
+                            district: county,
+                            state: state
                         };
                     });
 
@@ -161,11 +166,13 @@ export default function AddRoutes() {
         if (field === 'start') {
             setStartLoc(value);
             setStartCoords(null);
+            setStartLocationData(null);
             setIsStartValid(false);
             setActiveField('start');
         } else {
             setEndLoc(value);
             setEndCoords(null);
+            setEndLocationData(null);
             setIsEndValid(false);
             setActiveField('end');
         }
@@ -177,10 +184,12 @@ export default function AddRoutes() {
         if (activeField === 'start') {
             setStartLoc(place.name);
             setStartCoords(place.coords);
+            setStartLocationData(place);
             setIsStartValid(true);
         } else {
             setEndLoc(place.name);
             setEndCoords(place.coords);
+            setEndLocationData(place);
             setIsEndValid(true);
         }
         setSuggestions([]);
@@ -191,6 +200,7 @@ export default function AddRoutes() {
 
     const handleStopInputChange = (value) => {
         setNewStopName(value);
+        setNewStopData(null);
         setSelectedValidStop(false);
 
         let bbox = null;
@@ -210,14 +220,22 @@ export default function AddRoutes() {
 
     const handleSelectStopSuggestion = (place) => {
         setNewStopName(place.name);
+        setNewStopData(place);
         setSelectedValidStop(true);
         setStopSuggestions([]);
     };
 
     const handleAddStop = () => {
         if (newStopName.trim() && selectedValidStop) {
-            setManualStops([...manualStops, newStopName]);
+            setManualStops([...manualStops, {
+                name: newStopName,
+                lat: newStopData?.coords?.[1],
+                lon: newStopData?.coords?.[0],
+                district: newStopData?.district,
+                state: newStopData?.state
+            }]);
             setNewStopName('');
+            setNewStopData(null);
             setSelectedValidStop(false);
         }
     };
@@ -265,6 +283,18 @@ export default function AddRoutes() {
         const payload = {
             start_location: startLoc,
             end_location: endLoc,
+            start_location_data: {
+                lat: startLocationData?.coords?.[1],
+                lon: startLocationData?.coords?.[0],
+                district: startLocationData?.district,
+                state: startLocationData?.state
+            },
+            end_location_data: {
+                lat: endLocationData?.coords?.[1],
+                lon: endLocationData?.coords?.[0],
+                district: endLocationData?.district,
+                state: endLocationData?.state
+            },
             via: finalVia,
             stops: manualStops,
             trips: [{ start_time: startTime, end_time: endTime }]
@@ -371,7 +401,7 @@ export default function AddRoutes() {
 
                                                 return stopsDisplay.map((stop, i) => (
                                                     <span key={i} className="badge bg-secondary opacity-75 rounded-pill px-3 py-2 fw-normal">
-                                                        {i + 1}. {stop}
+                                                        {i + 1}. {typeof stop === 'object' ? stop.name : stop}
                                                     </span>
                                                 ));
                                             })()}
@@ -382,7 +412,7 @@ export default function AddRoutes() {
                                 {/* PREVIEW FOR MANUAL ADD */}
                                 {viaRoute === manualVia && manualVia !== '' && !viaOptions.some(o => o.via === manualVia) && (
                                     <div className="mt-2">
-                                        <small className="text-muted d-block offset-1">Stops: {manualStops.join(' -> ')}</small>
+                                        <small className="text-muted d-block offset-1">Stops: {manualStops.map(s => typeof s === 'object' ? s.name : s).join(' -> ')}</small>
                                     </div>
                                 )}
                             </div>
@@ -428,7 +458,7 @@ export default function AddRoutes() {
                     <ListGroup className="mb-2">
                         {manualStops.map((stop, index) => (
                             <ListGroup.Item key={index} className="d-flex justify-content-between align-items-center py-1">
-                                <span className="small">{index + 1}. {stop}</span>
+                                <span className="small">{index + 1}. {typeof stop === 'object' ? stop.name : stop}</span>
                                 <Button variant="link" size="sm" className="text-danger p-0" onClick={() => handleRemoveStop(index)}>
                                     <FaTrash size={12} />
                                 </Button>
