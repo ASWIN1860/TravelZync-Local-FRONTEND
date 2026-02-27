@@ -35,7 +35,7 @@ export default function ResetPassword() {
                         <Form.Control
                             type="password"
                             placeholder="New Password"
-                            pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$"
+                            pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,16}$"
                             title="Password must be 8-16 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character."
                             onPaste={(e) => e.preventDefault()}
                             onChange={(e) => setPassword(e.target.value)}
@@ -46,7 +46,7 @@ export default function ResetPassword() {
                         <Form.Control
                             type="password"
                             placeholder="Confirm Password"
-                            pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$"
+                            pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,16}$"
                             title="Password must be 8-16 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character."
                             onPaste={(e) => e.preventDefault()}
                             onChange={(e) => setConfirmPassword(e.target.value)}
