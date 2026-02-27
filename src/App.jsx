@@ -28,6 +28,7 @@ import AdminLayout from './components/admin/AdminLayout';
 import AdminDashboard from './components/admin/AdminDashboard';
 import AdminUsers from './components/admin/AdminUsers';
 import AdminBuses from './components/admin/AdminBuses';
+import AdminBusApprovals from './components/admin/AdminBusApprovals';
 import AdminRoutes from './components/admin/AdminRoutes';
 import AdminLocations from './components/admin/AdminLocations';
 import AdminTemplates from './components/admin/AdminTemplates';
@@ -58,7 +59,7 @@ function App() {
           <Route path="/reset-password/:uid/:token" element={<ResetPassword />} />
 
           {/* Other Routes remain the same */}
-          <Route path="/bus-register" element={<PrivateRoute><BusRegister /></PrivateRoute>} />
+          <Route path="/bus-register" element={<BusRegister />} />
           <Route path="/bus-panel" element={<PrivateRoute requiredRole="bus"><BusPanel /></PrivateRoute>} />
           <Route path="/add-bus-routes" element={<PrivateRoute requiredRole="bus"><AddBusRoutes /></PrivateRoute>} />
 
@@ -74,6 +75,7 @@ function App() {
             <Route index element={<AdminDashboard />} />
             <Route path="users" element={<AdminUsers />} />
             <Route path="buses" element={<AdminBuses />} />
+            <Route path="bus-approvals" element={<AdminBusApprovals />} />
             <Route path="routes" element={<AdminRoutes />} />
             <Route path="locations" element={<AdminLocations />} />
             <Route path="templates" element={<AdminTemplates />} />

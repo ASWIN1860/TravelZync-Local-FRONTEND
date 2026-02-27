@@ -19,6 +19,7 @@ export default function AdminLayout() {
         { path: '/admin-panel', icon: <FaTachometerAlt />, label: 'Dashboard', exact: true },
         { path: '/admin-panel/users', icon: <FaUsers />, label: 'Users' },
         { path: '/admin-panel/buses', icon: <FaBus />, label: 'Buses' },
+        { path: '/admin-panel/bus-approvals', icon: <FaClipboardList />, label: 'Bus Approvals' },
         { path: '/admin-panel/routes', icon: <FaRoute />, label: 'Routes' },
         { path: '/admin-panel/locations', icon: <FaMapMarkerAlt />, label: 'Locations' },
         { path: '/admin-panel/templates', icon: <FaClipboardList />, label: 'Templates' },

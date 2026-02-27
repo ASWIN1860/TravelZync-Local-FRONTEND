@@ -67,6 +67,7 @@ export const deleteAdminUserAPI = (id) => api.delete(`/api/admin/users/${id}/`);
 
 export const getAdminBusesAPI = () => api.get('/api/admin/buses/');
 export const deleteAdminBusAPI = (id) => api.delete(`/api/admin/buses/${id}/`);
+export const patchAdminBusAPI = (id, data) => api.patch(`/api/admin/buses/${id}/`, data);
 
 export const getAdminRoutesAPI = () => api.get('/api/admin/routes/');
 export const deleteAdminRouteAPI = (id) => api.delete(`/api/admin/routes/${id}/`);

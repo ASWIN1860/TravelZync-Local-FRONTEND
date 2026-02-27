@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Table, Button, Spinner, Badge } from 'react-bootstrap';
 import { FaTrash, FaCheckCircle, FaTimesCircle } from 'react-icons/fa';
 import { toast } from 'react-toastify';
-import { getAdminBusesAPI, deleteAdminBusAPI } from '../../api/fetchApi';
+import { getAdminBusesAPI, deleteAdminBusAPI, patchAdminBusAPI } from '../../api/fetchApi';
 
 export default function AdminBuses() {
     const [buses, setBuses] = useState([]);
@@ -15,6 +15,9 @@ export default function AdminBuses() {
     const fetchBuses = async () => {
         try {
             const res = await getAdminBusesAPI();
+            // Optional: Filter to only show approved/rejected buses here
+            // const filteredBuses = res.data.filter(b => b.status !== 'pending');
+            // setBuses(filteredBuses);
             setBuses(res.data);
         } catch (err) {
             toast.error('Failed to load buses');
@@ -57,6 +60,7 @@ export default function AdminBuses() {
                                 <th>Seats</th>
                                 <th>UPI ID</th>
                                 <th>Booking Status</th>
+                                <th>Registration Status</th>
                                 <th className="text-center">Actions</th>
                             </tr>
                         </thead>
@@ -74,11 +78,17 @@ export default function AdminBuses() {
                                             ? <Badge bg="success">Open</Badge>
                                             : <Badge bg="danger">Closed</Badge>}
                                     </td>
+                                    <td>
+                                        {bus.status === 'approved' && <Badge bg="success">Approved</Badge>}
+                                        {bus.status === 'pending' && <Badge bg="warning" text="dark">Pending</Badge>}
+                                        {bus.status === 'rejected' && <Badge bg="danger">Rejected</Badge>}
+                                    </td>
                                     <td className="text-center">
                                         <Button
                                             variant="outline-danger"
                                             size="sm"
                                             onClick={() => handleDelete(bus.id)}
+                                            title="Delete Bus"
                                         >
                                             <FaTrash />
                                         </Button>
