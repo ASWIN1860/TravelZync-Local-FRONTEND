@@ -15,7 +15,13 @@ export default function AdminTemplates() {
     const fetchTemplates = async () => {
         try {
             const res = await getAdminTemplatesAPI();
-            setTemplates(res.data);
+            
+            // --- Logic Change: Sort alphabetically by Start Location Name ---
+            const sortedTemplates = res.data.sort((a, b) => 
+                (a.start_location_name || "").localeCompare(b.start_location_name || "")
+            );
+            
+            setTemplates(sortedTemplates);
         } catch (err) {
             toast.error('Failed to load templates');
         } finally {
@@ -38,7 +44,7 @@ export default function AdminTemplates() {
     return (
         <div className="py-4">
             <div className="d-flex justify-content-between align-items-center mb-4">
-                <h2>Manage Route Templates</h2>
+                <h2 className='fw-bold'>Manage Route Templates</h2>
             </div>
 
             <div className="admin-table-container">

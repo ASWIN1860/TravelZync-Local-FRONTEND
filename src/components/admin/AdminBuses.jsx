@@ -15,10 +15,13 @@ export default function AdminBuses() {
     const fetchBuses = async () => {
         try {
             const res = await getAdminBusesAPI();
-            // Optional: Filter to only show approved/rejected buses here
-            // const filteredBuses = res.data.filter(b => b.status !== 'pending');
-            // setBuses(filteredBuses);
-            setBuses(res.data);
+            
+            // --- Logic Change: Sort alphabetically by bus_name ---
+            const sortedBuses = res.data.sort((a, b) => 
+                a.bus_name.localeCompare(b.bus_name)
+            );
+            
+            setBuses(sortedBuses);
         } catch (err) {
             toast.error('Failed to load buses');
         } finally {
@@ -41,7 +44,7 @@ export default function AdminBuses() {
     return (
         <div className="py-4">
             <div className="d-flex justify-content-between align-items-center mb-4">
-                <h2>Manage Buses</h2>
+                <h2 className='fw-bold'>Manage Buses</h2>
             </div>
 
             <div className="admin-table-container">
@@ -97,7 +100,7 @@ export default function AdminBuses() {
                             ))}
                             {buses.length === 0 && (
                                 <tr>
-                                    <td colSpan="8" className="text-center py-4 text-muted">No buses found.</td>
+                                    <td colSpan="9" className="text-center py-4 text-muted">No buses found.</td>
                                 </tr>
                             )}
                         </tbody>

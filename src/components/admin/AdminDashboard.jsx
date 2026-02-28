@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { Row, Col, Card } from 'react-bootstrap';
 import { FaUsers, FaBus, FaMapMarkerAlt, FaRoute, FaTicketAlt } from 'react-icons/fa';
 import {
     getAdminUsersAPI,
@@ -7,6 +6,7 @@ import {
     getAdminRoutesAPI,
     getAdminBookingsAPI
 } from '../../api/fetchApi';
+import './AdminDashboard.css';
 
 export default function AdminDashboard() {
     const [stats, setStats] = useState({
@@ -45,53 +45,49 @@ export default function AdminDashboard() {
     };
 
     const statCards = [
-        { title: 'Total Users', count: stats.users, icon: <FaUsers />, color: 'primary', bg: '#e7f1ff' },
-        { title: 'Registered Buses', count: stats.buses, icon: <FaBus />, color: 'success', bg: '#d1e7dd' },
-        { title: 'Active Routes', count: stats.routes, icon: <FaRoute />, color: 'warning', bg: '#fff3cd' },
-        { title: 'Total Bookings', count: stats.bookings, icon: <FaTicketAlt />, color: 'danger', bg: '#f8d7da' }
+        { title: 'Total Users', count: stats.users, icon: <FaUsers />, color: '#0d6efd', bg: '#e7f1ff' },
+        { title: 'Registered Buses', count: stats.buses, icon: <FaBus />, color: '#198754', bg: '#d1e7dd' },
+        { title: 'Active Routes', count: stats.routes, icon: <FaRoute />, color: '#ffc107', bg: '#fff3cd' },
+        { title: 'Total Bookings', count: stats.bookings, icon: <FaTicketAlt />, color: '#dc3545', bg: '#f8d7da' }
     ];
 
     if (loading) {
-        return <div className="text-center mt-5"><h5>Loading Dashboard...</h5></div>;
+        return <div className="loader-container"><h5>Loading Dashboard...</h5></div>;
     }
 
     return (
-        <div className="admin-dashboard py-4">
-            <h2 className="mb-4">Dashboard Overview</h2>
+        <div className="dashboard-container">
+            <h2 className="dashboard-title">Dashboard Overview</h2>
 
-            <Row className="g-4 mb-4">
+            {/* Stats Grid */}
+            <div className="stats-grid">
                 {statCards.map((stat, idx) => (
-                    <Col md={6} lg={3} key={idx}>
-                        <Card className="admin-stat-card h-100 shadow-sm">
-                            <Card.Body className="d-flex align-items-center">
-                                <div
-                                    className={`admin-icon-container text-${stat.color} me-3`}
-                                    style={{ backgroundColor: stat.bg }}
-                                >
-                                    {stat.icon}
-                                </div>
-                                <div>
-                                    <h6 className="text-muted mb-1 text-uppercase">{stat.title}</h6>
-                                    <h3 className="mb-0 fw-bold">{stat.count}</h3>
-                                </div>
-                            </Card.Body>
-                        </Card>
-                    </Col>
+                    <div className="stat-card" key={idx}>
+                        <div 
+                            className="stat-icon-box" 
+                            style={{ backgroundColor: stat.bg, color: stat.color }}
+                        >
+                            {stat.icon}
+                        </div>
+                        <div className="stat-info">
+                            <span className="stat-label">{stat.title}</span>
+                            <h3 className="stat-value">{stat.count}</h3>
+                        </div>
+                    </div>
                 ))}
-            </Row>
+            </div>
 
-            <Row>
-                <Col md={12}>
-                    <Card className="shadow-sm border-0">
-                        <Card.Body>
-                            <h5>Welcome to the Super Admin Panel</h5>
-                            <p className="text-muted">
-                                Use the sidebar to navigate through different sections of the TravelSync platform. You have full access to view and manage users, buses, routes, locations, route templates, and bookings.
-                            </p>
-                        </Card.Body>
-                    </Card>
-                </Col>
-            </Row>
+            {/* Welcome Section */}
+            <div className="welcome-section">
+                <div className="welcome-card fw-bold">
+                    <h5>Welcome to the Super Admin Panel</h5>
+                    <p>
+                        Use the sidebar to navigate through different sections of the TravelSync platform. 
+                        You have full access to view and manage users, buses, routes, locations, 
+                        route templates, and bookings.
+                    </p>
+                </div>
+            </div>
         </div>
     );
 }

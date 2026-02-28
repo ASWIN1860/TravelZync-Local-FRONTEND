@@ -15,7 +15,13 @@ export default function AdminRoutes() {
     const fetchRoutes = async () => {
         try {
             const res = await getAdminRoutesAPI();
-            setRoutes(res.data);
+            
+            // --- Logic Change: Sort alphabetically by Bus Name ---
+            const sortedRoutes = res.data.sort((a, b) => 
+                (a.bus_name || "").localeCompare(b.bus_name || "")
+            );
+            
+            setRoutes(sortedRoutes);
         } catch (err) {
             toast.error('Failed to load routes');
         } finally {
@@ -38,7 +44,7 @@ export default function AdminRoutes() {
     return (
         <div className="py-4">
             <div className="d-flex justify-content-between align-items-center mb-4">
-                <h2>Manage Routes</h2>
+                <h2 className='fw-bold'>Manage Routes</h2>
             </div>
 
             <div className="admin-table-container">

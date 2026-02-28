@@ -15,7 +15,13 @@ export default function AdminLocations() {
     const fetchLocations = async () => {
         try {
             const res = await getAdminLocationsAPI();
-            setLocations(res.data);
+            
+            // --- Logic Change: Sort alphabetically by location name ---
+            const sortedLocations = res.data.sort((a, b) => 
+                (a.name || "").localeCompare(b.name || "")
+            );
+            
+            setLocations(sortedLocations);
         } catch (err) {
             toast.error('Failed to load locations');
         } finally {
@@ -38,7 +44,7 @@ export default function AdminLocations() {
     return (
         <div className="py-4">
             <div className="d-flex justify-content-between align-items-center mb-4">
-                <h2>Manage Locations</h2>
+                <h2 className='fw-bold'>Manage Locations</h2>
             </div>
 
             <div className="admin-table-container">

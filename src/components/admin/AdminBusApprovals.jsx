@@ -17,7 +17,13 @@ export default function AdminBusApprovals() {
             const res = await getAdminBusesAPI();
             // Filter to only show pending buses
             const pendingBuses = res.data.filter(b => b.status === 'pending');
-            setBuses(pendingBuses);
+            
+            // --- Logic Change: Sort alphabetically by Bus Name ---
+            const sortedBuses = pendingBuses.sort((a, b) => 
+                (a.bus_name || "").localeCompare(b.bus_name || "")
+            );
+
+            setBuses(sortedBuses);
         } catch (err) {
             toast.error('Failed to load buses');
         } finally {
@@ -41,7 +47,7 @@ export default function AdminBusApprovals() {
     return (
         <div className="py-4">
             <div className="d-flex justify-content-between align-items-center mb-4">
-                <h2>Pending Bus Approvals</h2>
+                <h2 className='fw-bold'>Pending Bus Approvals</h2>
             </div>
 
             <div className="admin-table-container">

@@ -15,7 +15,13 @@ export default function AdminUsers() {
     const fetchUsers = async () => {
         try {
             const res = await getAdminUsersAPI();
-            setUsers(res.data);
+            
+            // --- Logic Change: Sort alphabetically by username ---
+            const sortedUsers = res.data.sort((a, b) => 
+                a.username.localeCompare(b.username)
+            );
+            
+            setUsers(sortedUsers);
         } catch (err) {
             toast.error('Failed to load users');
         } finally {
@@ -43,7 +49,7 @@ export default function AdminUsers() {
     return (
         <div className="py-4">
             <div className="d-flex justify-content-between align-items-center mb-4">
-                <h2>Manage Users</h2>
+                <h2 className='fw-bold'>Manage Users</h2>
                 <Button variant="danger" disabled>Add User</Button>
             </div>
 

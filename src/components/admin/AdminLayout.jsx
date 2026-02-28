@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { Outlet, useNavigate, Link, useLocation } from 'react-router-dom';
 import { Container, Nav, Navbar, Button } from 'react-bootstrap';
-import { FaUsers, FaBus, FaMapMarkerAlt, FaRoute, FaClipboardList, FaTicketAlt, FaSignOutAlt, FaTachometerAlt, FaBell } from 'react-icons/fa';
-import './Admin.css';
+import { FaUsers, FaBus, FaMapMarkerAlt, FaRoute, FaClipboardList, FaTicketAlt, FaSignOutAlt, FaTachometerAlt } from 'react-icons/fa';
+import {  MdAdminPanelSettings} from "react-icons/md";
+import { RiAdminFill } from "react-icons/ri";
+
+import './AdminLayout.css';
 
 export default function AdminLayout() {
     const navigate = useNavigate();
@@ -30,9 +33,9 @@ export default function AdminLayout() {
         <div className="admin-layout">
             {/* Sidebar */}
             <div className="admin-sidebar bg-dark text-white">
-                <div className="admin-brand p-3 text-center border-bottom border-secondary">
-                    <h4 className="mb-0 text-danger fw-bold">Admin Panel</h4>
-                    <small className="text-muted">TravelSync</small>
+                <div className=" p-3 text-center border-bottom border-secondary">
+                    <h4 className="text-light fw-bold"><MdAdminPanelSettings style={{marginBottom:'6px'}}/>Admin Panel</h4>
+                    <small className="text-white fw-bold">TravelSync</small>
                 </div>
                 <Nav className="flex-column p-2 admin-nav">
                     {navLinks.map((link) => {
@@ -64,11 +67,11 @@ export default function AdminLayout() {
                 {/* Top Navbar */}
                 <Navbar bg="white" expand="lg" className="shadow-sm mb-4 border-bottom">
                     <Container fluid>
-                        <Navbar.Brand className="fw-bold text-dark">TravelSync Administration</Navbar.Brand>
+                        <Navbar.Brand className="fw-bold text-danger d-flex align-items-center gap-1">TravelSync Administration<RiAdminFill /></Navbar.Brand>
                         <Navbar.Toggle aria-controls="basic-navbar-nav" />
                         <Navbar.Collapse id="basic-navbar-nav" className="justify-content-end">
-                            <Navbar.Text>
-                                Signed in as: <span className="fw-bold text-danger">Super Admin</span>
+                            <Navbar.Text className='text-light'>
+                                Signed in as- <span className="fw-bold text-light fw-bold">Super Admin</span>
                             </Navbar.Text>
                         </Navbar.Collapse>
                     </Container>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Table, Button, Spinner, Badge } from 'react-bootstrap';
-import { FaTrash, FaCheckCircle, FaTimesCircle, FaTicketAlt } from 'react-icons/fa';
+import { FaTrash, FaCheckCircle, FaTimesCircle} from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import { getAdminBookingsAPI, deleteAdminBookingAPI } from '../../api/fetchApi';
 
@@ -15,7 +15,13 @@ export default function AdminBookings() {
     const fetchBookings = async () => {
         try {
             const res = await getAdminBookingsAPI();
-            setBookings(res.data);
+            
+            // --- Logic Change: Sort alphabetically by Bus Name ---
+            const sortedBookings = res.data.sort((a, b) => 
+                (a.bus_name || "").localeCompare(b.bus_name || "")
+            );
+            
+            setBookings(sortedBookings);
         } catch (err) {
             toast.error('Failed to load bookings');
         } finally {
@@ -38,7 +44,7 @@ export default function AdminBookings() {
     return (
         <div className="py-4">
             <div className="d-flex justify-content-between align-items-center mb-4">
-                <h2>Manage Bookings (Tickets)</h2>
+                <h2 className='fw-bold'>Manage Bookings(Tickets)</h2>
             </div>
 
             <div className="admin-table-container">

@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import { useState, useEffect } from 'react';
 import 'react-toastify/dist/ReactToastify.css';
@@ -34,60 +34,74 @@ import AdminLocations from './components/admin/AdminLocations';
 import AdminTemplates from './components/admin/AdminTemplates';
 import AdminBookings from './components/admin/AdminBookings';
 
-function App() {
+// This helper component allows us to use the useLocation hook
+function AppContent({ preload }) {
+  const location = useLocation();
 
-  const [preload, setPreload] = useState(true)
-
-  useEffect(() => {
-    setTimeout(() => {
-      setPreload(false)
-    }, 2000)
-  }, [])
+  // Define logic to hide ChatBotIcon on specific pages
+  const hideChatBot = 
+    (location.pathname === '/' && preload) || 
+    location.pathname === '/forgot-password' || 
+    location.pathname.startsWith('/reset-password'); 
 
   return (
     <>
-      <BrowserRouter>
-        <ToastContainer position="top-center" autoClose={3000} />
-        <ChatBotIcon />
-        <Routes>
-          {/* --- CHANGE 1: Home is now the landing page --- */}
-          <Route path="/" element={preload ? <Preload /> : <Home />} />
+      <ToastContainer position="top-center" autoClose={3000} />
+      
+      {/* Conditional rendering of ChatBotIcon */}
+      {!hideChatBot && <ChatBotIcon />}
 
-          {/* --- CHANGE 2: AuthPage is moved to '/login' --- */}
-          <Route path="/login" element={<AuthPage />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/reset-password/:uid/:token" element={<ResetPassword />} />
+      <Routes>
+        {/* --- CHANGE 1: Home is now the landing page --- */}
+        <Route path="/" element={preload ? <Preload /> : <Home />} />
 
-          {/* Other Routes remain the same */}
-          <Route path="/bus-register" element={<BusRegister />} />
-          <Route path="/bus-panel" element={<PrivateRoute requiredRole="bus"><BusPanel /></PrivateRoute>} />
-          <Route path="/add-bus-routes" element={<PrivateRoute requiredRole="bus"><AddBusRoutes /></PrivateRoute>} />
+        {/* --- CHANGE 2: AuthPage is moved to '/login' --- */}
+        <Route path="/login" element={<AuthPage />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password/:uid/:token" element={<ResetPassword />} />
 
-          <Route path="/search-results" element={<SearchResults />} />
-          <Route path="/tickets" element={<TicketPages />} />
-          <Route path="/my-tickets" element={<MyTickets />} />
-          <Route path="/my-buses" element={<PrivateRoute><MyBuses /></PrivateRoute>} />
-          <Route path="/bus-tickets" element={<PrivateRoute requiredRole="bus"><BusTickets /></PrivateRoute>} />
-          <Route path="/chatbot" element={<ChatBoat />} />
+        {/* Other Routes remain the same */}
+        <Route path="/bus-register" element={<BusRegister />} />
+        <Route path="/bus-panel" element={<PrivateRoute requiredRole="bus"><BusPanel /></PrivateRoute>} />
+        <Route path="/add-bus-routes" element={<PrivateRoute requiredRole="bus"><AddBusRoutes /></PrivateRoute>} />
 
-          {/* --- ADMIN PANEL ROUTES --- */}
-          <Route path="/admin-panel" element={<PrivateRoute requiredRole="admin"><AdminLayout /></PrivateRoute>}>
-            <Route index element={<AdminDashboard />} />
-            <Route path="users" element={<AdminUsers />} />
-            <Route path="buses" element={<AdminBuses />} />
-            <Route path="bus-approvals" element={<AdminBusApprovals />} />
-            <Route path="routes" element={<AdminRoutes />} />
-            <Route path="locations" element={<AdminLocations />} />
-            <Route path="templates" element={<AdminTemplates />} />
-            <Route path="bookings" element={<AdminBookings />} />
-          </Route>
+        <Route path="/search-results" element={<SearchResults />} />
+        <Route path="/tickets" element={<TicketPages />} />
+        <Route path="/my-tickets" element={<MyTickets />} />
+        <Route path="/my-buses" element={<PrivateRoute><MyBuses /></PrivateRoute>} />
+        <Route path="/bus-tickets" element={<PrivateRoute requiredRole="bus"><BusTickets /></PrivateRoute>} />
+        <Route path="/chatbot" element={<ChatBoat />} />
 
-        </Routes>
-      </BrowserRouter>
-
+        {/* --- ADMIN PANEL ROUTES --- */}
+        <Route path="/admin-panel" element={<PrivateRoute requiredRole="admin"><AdminLayout /></PrivateRoute>}>
+          <Route index element={<AdminDashboard />} />
+          <Route path="users" element={<AdminUsers />} />
+          <Route path="buses" element={<AdminBuses />} />
+          <Route path="bus-approvals" element={<AdminBusApprovals />} />
+          <Route path="routes" element={<AdminRoutes />} />
+          <Route path="locations" element={<AdminLocations />} />
+          <Route path="templates" element={<AdminTemplates />} />
+          <Route path="bookings" element={<AdminBookings />} />
+        </Route>
+      </Routes>
     </>
+  );
+}
 
-  )
+function App() {
+  const [preload, setPreload] = useState(true);
+
+  useEffect(() => {
+    setTimeout(() => {
+      setPreload(false);
+    }, 2000);
+  }, []);
+
+  return (
+    <BrowserRouter>
+      <AppContent preload={preload} />
+    </BrowserRouter>
+  );
 }
 
 export default App;
