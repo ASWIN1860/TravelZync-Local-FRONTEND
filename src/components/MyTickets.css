@@ -187,27 +187,63 @@
   margin-bottom: 10px;
 }
 
-/* Responsive */
+/* --- FIXED RESPONSIVE CODE --- */
 @media (max-width: 768px) {
+  .tickets-title {
+    display: block;
+    text-align: center;
+  }
+
+  .tickets-title::after {
+    left: 25%;
+  }
+
+  .ticket-header {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
+
+  .ticket-bus-name {
+    justify-content: center;
+  }
+
   .ticket-body {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center; /* Centered content */
     gap: 20px;
+    text-align: center;
   }
-  
+
   .route-info {
     width: 100%;
-    justify-content: space-between;
+    flex-direction: column; /* Stacks locations vertically */
+    justify-content: center;
+    gap: 10px;
   }
-  
+
+  .route-arrow {
+    transform: rotate(90deg); /* Arrow points down in mobile */
+    margin: 5px 0;
+  }
+
   .ticket-details {
     width: 100%;
-    justify-content: space-between;
+    justify-content: center; /* Centered price */
+    text-align: center;
   }
-  
+
+  /* Resetting Bootstrap alignment classes for mobile */
+  .location-box.text-start, 
+  .location-box.text-end, 
+  .detail-item.text-end {
+    text-align: center !important;
+  }
+
   .ticket-footer {
     flex-direction: column;
     gap: 15px;
-    align-items: flex-start;
+    align-items: center; /* Centered footer items */
+    text-align: center;
   }
 }

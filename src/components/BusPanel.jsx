@@ -211,7 +211,6 @@ export default function BusPanel() {
             ) : (
               <div className="empty-state shadow-sm">
                 <h4 className="text-muted">No Routes Found</h4>
-                <button className="btn-danger mt-2" onClick={() => navigate('/add-bus-routes')}>Add Now</button>
               </div>
             )}
           </>

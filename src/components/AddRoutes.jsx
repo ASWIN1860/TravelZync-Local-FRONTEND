@@ -31,6 +31,7 @@ export default function AddRoutes() {
 
     const [suggestions, setSuggestions] = useState([]);
     const [activeField, setActiveField] = useState(null);
+    const [cursor, setCursor] = useState(-1); // Keyboard navigation index
 
     // --- NEW ROUTE MODAL STATE ---
     const [showModal, setShowModal] = useState(false);
@@ -43,21 +44,16 @@ export default function AddRoutes() {
     // --- DEBUGGING LOGIC HERE ---
     useEffect(() => {
         const fetchVias = async () => {
-            // Log status to console
             console.log(`Checking Vias for: ${startLoc} -> ${endLoc} | Valid? ${isStartValid && isEndValid}`);
 
             if (isStartValid && isEndValid && startLoc && endLoc) {
                 try {
                     const response = await getTemplateViasAPI(startLoc, endLoc);
-                    console.log("API Response:", response); // <--- CHECK THIS IN CONSOLE
-
                     if (response.status === 200 && response.data.length > 0) {
-                        console.log("Found Vias:", response.data);
                         setViaOptions(response.data);
                         setViaRoute(response.data[0].via);
                         setShowModal(false);
                     } else {
-                        console.warn("No 'Via' options found in DB for this route.");
                         setViaOptions([]);
                         setViaRoute('');
                         setShowModal(true);
@@ -74,9 +70,7 @@ export default function AddRoutes() {
         return () => clearTimeout(timeoutId);
 
     }, [startLoc, endLoc, isStartValid, isEndValid]);
-    // ---------------------------
 
-    // Debounce ref to prevent excessive API calls
     const debounceTimeout = React.useRef(null);
 
     const fetchSuggestions = (value, setSuggestionsFunc, bbox = null) => {
@@ -98,14 +92,11 @@ export default function AddRoutes() {
 
         debounceTimeout.current = setTimeout(async () => {
             try {
-                // Fetch from Photon API (better autocomplete)
                 let url = `https://photon.komoot.io/api/?q=${encodeURIComponent(value)}&limit=20`;
 
                 if (bbox) {
-                    // Restrict intermediate stops using bounding box
                     url += `&bbox=${bbox.minLon},${bbox.minLat},${bbox.maxLon},${bbox.maxLat}`;
                 } else {
-                    // lat=10.8505&lon=76.2711 biases results towards Kerala if no bbox
                     url += `&lat=10.8505&lon=76.2711`;
                 }
 
@@ -113,7 +104,6 @@ export default function AddRoutes() {
                 const data = await response.json();
 
                 if (data.features && data.features.length > 0) {
-                    // Filter for India ONLY
                     const indianLocations = data.features.filter(f => f.properties.country === "India");
 
                     const formattedSuggestions = indianLocations.map(feature => {
@@ -131,13 +121,12 @@ export default function AddRoutes() {
                         return {
                             name: name,
                             displayName: displayName,
-                            coords: feature.geometry.coordinates, // [lon, lat]
+                            coords: feature.geometry.coordinates,
                             district: county,
                             state: state
                         };
                     });
 
-                    // Remove duplicates by name
                     const uniqueNames = new Set();
                     const filteredSuggestions = formattedSuggestions.filter(item => {
                         if (!uniqueNames.has(item.name)) {
@@ -147,7 +136,6 @@ export default function AddRoutes() {
                         return false;
                     });
 
-                    // Take top 5
                     const top5 = filteredSuggestions.slice(0, 5);
                     suggestionsCache[cacheKey] = top5;
                     setSuggestionsFunc(top5);
@@ -159,10 +147,11 @@ export default function AddRoutes() {
                 console.error("Error fetching location:", error);
                 setSuggestionsFunc([]);
             }
-        }, 300); // 300ms debounce
+        }, 300);
     }
 
     const handleInputChange = (value, field) => {
+        setCursor(-1); // Reset cursor on type
         if (field === 'start') {
             setStartLoc(value);
             setStartCoords(null);
@@ -176,7 +165,7 @@ export default function AddRoutes() {
             setIsEndValid(false);
             setActiveField('end');
         }
-        setSuggestions([]); // Clear suggestions when typing
+        setSuggestions([]);
         fetchSuggestions(value, setSuggestions);
     };
 
@@ -193,6 +182,25 @@ export default function AddRoutes() {
             setIsEndValid(true);
         }
         setSuggestions([]);
+        setCursor(-1);
+    };
+
+    // Keyboard Handler
+    const handleKeyDown = (e, suggestionList, selectFunc) => {
+        if (suggestionList.length > 0) {
+            if (e.key === "ArrowDown") {
+                e.preventDefault();
+                setCursor(prev => (prev < suggestionList.length - 1 ? prev + 1 : prev));
+            } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                setCursor(prev => (prev > 0 ? prev - 1 : prev));
+            } else if (e.key === "Enter") {
+                e.preventDefault();
+                if (cursor >= 0 && cursor < suggestionList.length) {
+                    selectFunc(suggestionList[cursor]);
+                }
+            }
+        }
     };
 
     // --- MANUAL ROUTE HANDLERS ---
@@ -202,10 +210,10 @@ export default function AddRoutes() {
         setNewStopName(value);
         setNewStopData(null);
         setSelectedValidStop(false);
+        setCursor(-1);
 
         let bbox = null;
         if (startCoords && endCoords) {
-            // Buffer ~0.1 degree padding (~11km) to keep it strictly local
             const buffer = 0.1;
             bbox = {
                 minLon: Math.min(startCoords[0], endCoords[0]) - buffer,
@@ -223,6 +231,7 @@ export default function AddRoutes() {
         setNewStopData(place);
         setSelectedValidStop(true);
         setStopSuggestions([]);
+        setCursor(-1);
     };
 
     const handleAddStop = () => {
@@ -256,7 +265,6 @@ export default function AddRoutes() {
             toast.error("Please enter a Via/Route Name.");
             return;
         }
-        // Append new manual via if it doesn't exist
         const exists = viaOptions.some(opt => opt.via === manualVia);
         if (!exists) {
             setViaOptions(prev => [...prev, { via: manualVia, stops: manualStops }]);
@@ -339,11 +347,24 @@ export default function AddRoutes() {
                                 <Form.Label className="fw-bold small">Start Location</Form.Label>
                                 <InputGroup>
                                     <InputGroup.Text className="ar-input-group-text"><FaMapMarkerAlt className={isStartValid ? "text-success" : "text-muted"} /></InputGroup.Text>
-                                    <Form.Control type="text" placeholder="Type..." className={`ar-input ${isStartValid ? "is-valid" : ""}`} value={startLoc} onChange={(e) => handleInputChange(e.target.value, 'start')} />
+                                    <Form.Control 
+                                        type="text" 
+                                        placeholder="Type..." 
+                                        className={`ar-input ${isStartValid ? "is-valid" : ""}`} 
+                                        value={startLoc} 
+                                        onChange={(e) => handleInputChange(e.target.value, 'start')} 
+                                        onKeyDown={(e) => handleKeyDown(e, suggestions, handleSelectSuggestion)}
+                                        onFocus={() => { setActiveField('start'); setCursor(-1); }}
+                                        autoComplete="off"
+                                    />
                                 </InputGroup>
                                 {activeField === 'start' && suggestions.length > 0 && (
                                     <ListGroup className="position-absolute w-100 shadow mt-1" style={{ zIndex: 1000 }}>
-                                        {suggestions.map((p, i) => <ListGroup.Item key={i} action onClick={() => handleSelectSuggestion(p)}>{p.displayName}</ListGroup.Item>)}
+                                        {suggestions.map((p, i) => (
+                                            <ListGroup.Item key={i} action active={cursor === i} onClick={() => handleSelectSuggestion(p)}>
+                                                {p.displayName}
+                                            </ListGroup.Item>
+                                        ))}
                                     </ListGroup>
                                 )}
                             </Col>
@@ -352,17 +373,29 @@ export default function AddRoutes() {
                                 <Form.Label className="fw-bold small">End Location</Form.Label>
                                 <InputGroup>
                                     <InputGroup.Text className="ar-input-group-text"><FaMapMarkerAlt className={isEndValid ? "text-success" : "text-muted"} /></InputGroup.Text>
-                                    <Form.Control type="text" placeholder="Type..." className={`ar-input ${isEndValid ? "is-valid" : ""}`} value={endLoc} onChange={(e) => handleInputChange(e.target.value, 'end')} />
+                                    <Form.Control 
+                                        type="text" 
+                                        placeholder="Type..." 
+                                        className={`ar-input ${isEndValid ? "is-valid" : ""}`} 
+                                        value={endLoc} 
+                                        onChange={(e) => handleInputChange(e.target.value, 'end')} 
+                                        onKeyDown={(e) => handleKeyDown(e, suggestions, handleSelectSuggestion)}
+                                        onFocus={() => { setActiveField('end'); setCursor(-1); }}
+                                        autoComplete="off"
+                                    />
                                 </InputGroup>
                                 {activeField === 'end' && suggestions.length > 0 && (
                                     <ListGroup className="position-absolute w-100 shadow mt-1" style={{ zIndex: 1000 }}>
-                                        {suggestions.map((p, i) => <ListGroup.Item key={i} action onClick={() => handleSelectSuggestion(p)}>{p.displayName}</ListGroup.Item>)}
+                                        {suggestions.map((p, i) => (
+                                            <ListGroup.Item key={i} action active={cursor === i} onClick={() => handleSelectSuggestion(p)}>
+                                                {p.displayName}
+                                            </ListGroup.Item>
+                                        ))}
                                     </ListGroup>
                                 )}
                             </Col>
                         </Row>
 
-                        {/* --- DROPDOWN SECTION --- */}
                         {viaOptions.length > 0 && (
                             <div className="mb-4 ar-via-box">
                                 <Form.Label className="fw-bold small text-dark">
@@ -388,7 +421,6 @@ export default function AddRoutes() {
                                     <option value="ADD_NEW_VIA_OPTION" className="fw-bold text-success">+ Add New Via Route</option>
                                 </Form.Select>
 
-                                {/* DISPLAY STOPS FOR SELECTED ROUTE */}
                                 {viaRoute && viaRoute !== "ADD_NEW_VIA_OPTION" && (
                                     <div className="mt-3">
                                         <small className="text-muted fw-bold">Intermediate Stops:</small>
@@ -396,9 +428,7 @@ export default function AddRoutes() {
                                             {(() => {
                                                 const selectedOpt = viaOptions.find(o => o.via === viaRoute);
                                                 const stopsDisplay = selectedOpt?.stops || manualStops;
-
                                                 if (!stopsDisplay || stopsDisplay.length === 0) return <small className="text-muted">Direct Route (No intermediate stops)</small>;
-
                                                 return stopsDisplay.map((stop, i) => (
                                                     <span key={i} className="badge bg-secondary opacity-75 rounded-pill px-3 py-2 fw-normal">
                                                         {i + 1}. {typeof stop === 'object' ? stop.name : stop}
@@ -408,18 +438,10 @@ export default function AddRoutes() {
                                         </div>
                                     </div>
                                 )}
-
-                                {/* PREVIEW FOR MANUAL ADD */}
-                                {viaRoute === manualVia && manualVia !== '' && !viaOptions.some(o => o.via === manualVia) && (
-                                    <div className="mt-2">
-                                        <small className="text-muted d-block offset-1">Stops: {manualStops.map(s => typeof s === 'object' ? s.name : s).join(' -> ')}</small>
-                                    </div>
-                                )}
                             </div>
                         )}
 
                         <hr className="my-4 opacity-25" />
-
                         <h5 className="fw-bold mb-3">Trip Times</h5>
                         <Row className="mb-4 bg-light p-3 rounded-3">
                             <Col md={6}><Form.Label className="small fw-bold">Start</Form.Label><Form.Control type="time" className="rounded-pill border-0 shadow-sm" value={startTime} onChange={(e) => setStartTime(e.target.value)} required /></Col>
@@ -433,7 +455,6 @@ export default function AddRoutes() {
                 </Card>
             </Container>
 
-            {/* --- NEW ROUTE MODAL --- */}
             <Modal show={showModal} onHide={handleModalClose} centered backdrop="static" keyboard={false}>
                 <Modal.Header>
                     <Modal.Title className="fw-bold fs-5">New Path Detected</Modal.Title>
@@ -441,7 +462,6 @@ export default function AddRoutes() {
                 <Modal.Body>
                     <p className="text-muted small">
                         This route (<strong>{startLoc}</strong> to <strong>{endLoc}</strong>) is not in our database yet.
-                        Please add the stops and the route name (Via).
                     </p>
 
                     <Form.Group className="mb-3">
@@ -473,6 +493,9 @@ export default function AddRoutes() {
                                 placeholder="Add stop..."
                                 value={newStopName}
                                 onChange={(e) => handleStopInputChange(e.target.value)}
+                                onKeyDown={(e) => handleKeyDown(e, stopSuggestions, handleSelectStopSuggestion)}
+                                onFocus={() => setCursor(-1)}
+                                autoComplete="off"
                             />
                             <Button variant="outline-primary" onClick={handleAddStop} disabled={!newStopName || !selectedValidStop}>
                                 <FaPlus />
@@ -480,18 +503,20 @@ export default function AddRoutes() {
                         </InputGroup>
                         {stopSuggestions.length > 0 && (
                             <ListGroup className="position-absolute w-100 shadow mt-1" style={{ zIndex: 1000 }}>
-                                {stopSuggestions.map((p, i) => <ListGroup.Item key={i} action onClick={() => handleSelectStopSuggestion(p)}>{p.displayName}</ListGroup.Item>)}
+                                {stopSuggestions.map((p, i) => (
+                                    <ListGroup.Item key={i} action active={cursor === i} onClick={() => handleSelectStopSuggestion(p)}>
+                                        {p.displayName}
+                                    </ListGroup.Item>
+                                ))}
                             </ListGroup>
                         )}
                     </div>
-
                 </Modal.Body>
                 <Modal.Footer>
                     <Button variant="secondary" size="sm" onClick={handleModalClose}>Cancel</Button>
                     <Button variant="danger" size="sm" onClick={handleModalSave}>Save Path Details</Button>
                 </Modal.Footer>
             </Modal>
-
         </div>
     );
 }

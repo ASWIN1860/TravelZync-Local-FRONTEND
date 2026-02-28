@@ -383,7 +383,7 @@ export default function SearchResults() {
                     <div className="no-results">
                         <FaBus className="empty-icon" />
                         <h4>No buses found.</h4>
-                        <Link className="back-btn" to={'/'}>Go Back</Link>
+                        <Link className="back-btn border rounded bg-danger text-white p-2" to={'/'}>Go Back</Link>
                     </div>
                 )}
             </div>

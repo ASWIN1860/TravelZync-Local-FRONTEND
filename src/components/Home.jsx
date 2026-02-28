@@ -19,6 +19,7 @@ import {
 } from "react-icons/fa";
 import { FaMicrophone } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
+import { FaLocationArrow } from "react-icons/fa6";
 
 // Import the internal API function
 import { getRoutesAPI, getSuggestionsAPI } from "../api/fetchApi";
@@ -48,6 +49,7 @@ export default function Home() {
   // Suggestions State
   const [suggestions, setSuggestions] = useState([]);
   const [activeField, setActiveField] = useState(null); // 'from' or 'to'
+  const [cursor, setCursor] = useState(-1); // Keyboard navigation index
 
   // Debounce State
   const [inputValue, setInputValue] = useState("");
@@ -96,6 +98,7 @@ export default function Home() {
       if (searchRef.current && !searchRef.current.contains(event.target)) {
         setIsExpanded(false);
         setSuggestions([]);
+        setCursor(-1);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
@@ -105,13 +108,16 @@ export default function Home() {
   }, [searchRef]);
 
   const handleInputChange = (value, field) => {
-    if (field === "from") setFromLocation(value);
-    else setToLocation(value);
+    const lettersOnly = value.replace(/[^a-zA-Z\s]/g, "");
+    
+    if (field === "from") setFromLocation(lettersOnly);
+    else setToLocation(lettersOnly);
 
     setActiveField(field);
-    setInputValue(value);
+    setInputValue(lettersOnly);
+    setCursor(-1); // Reset cursor on type
 
-    if (value.length < 1) setSuggestions([]);
+    if (lettersOnly.length < 1) setSuggestions([]);
   };
 
   const handleSelectSuggestion = (placeName) => {
@@ -122,7 +128,28 @@ export default function Home() {
     }
     setSuggestions([]);
     setInputValue("");
+    setCursor(-1);
     if (activeField === "from") setIsExpanded(true);
+  };
+
+  // Keyboard Navigation Logic
+  const handleKeyDown = (e) => {
+    if (suggestions.length > 0) {
+      if (e.key === "ArrowDown") {
+        setCursor((prev) => (prev < suggestions.length - 1 ? prev + 1 : prev));
+      } else if (e.key === "ArrowUp") {
+        setCursor((prev) => (prev > 0 ? prev - 1 : prev));
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (cursor >= 0 && cursor < suggestions.length) {
+          handleSelectSuggestion(suggestions[cursor]);
+        } else if (fromLocation && toLocation) {
+          handleSearch();
+        }
+      }
+    } else if (e.key === "Enter") {
+        handleSearch();
+    }
   };
 
   const detectLocation = () => {
@@ -187,10 +214,6 @@ export default function Home() {
     }
   };
 
-
-
-  //////speech recognition setup/////
-
   useEffect(() => {
     const SpeechRecognition =
       window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -203,7 +226,7 @@ export default function Home() {
     const recognition = new SpeechRecognition();
     recognition.continuous = false;
     recognition.interimResults = false;
-    recognition.lang = "en-IN"; // Accurate for Indian English place names
+    recognition.lang = "en-IN";
 
     recognition.onstart = () => setIsListening(true);
     recognition.onend = () => setIsListening(false);
@@ -211,22 +234,14 @@ export default function Home() {
 
     recognition.onresult = (event) => {
       const transcript = event.results[0][0].transcript;
-      console.log("Voice detected:", transcript);
       parseVoiceCommand(transcript);
     };
 
     recognitionRef.current = recognition;
   }, []);
 
-
-
   const parseVoiceCommand = (text) => {
-    const cleaned = text
-      .toLowerCase()
-      .replace(/bus|buses|route|ticket|search|please/g, "")
-      .trim();
-
-    // Try matching: "from A to B"
+    const cleaned = text.toLowerCase().replace(/bus|buses|route|ticket|search|please/g, "").trim();
     const fromToPattern = /from\s+(.*?)\s+to\s+(.*)/i;
     const simpleToPattern = /(.*?)\s+to\s+(.*)/i;
 
@@ -235,12 +250,10 @@ export default function Home() {
 
     if (fromToPattern.test(cleaned)) {
       const match = cleaned.match(fromToPattern);
-      from = match[1];
-      to = match[2];
+      from = match[1]; to = match[2];
     } else if (simpleToPattern.test(cleaned)) {
       const match = cleaned.match(simpleToPattern);
-      from = match[1];
-      to = match[2];
+      from = match[1]; to = match[2];
     }
 
     if (from && to) {
@@ -253,14 +266,7 @@ export default function Home() {
   };
 
   const capitalizeWords = (str) => {
-    return str
-      .split(" ")
-      .map(
-        (word) =>
-          word.charAt(0).toUpperCase() +
-          word.slice(1)
-      )
-      .join(" ");
+    return str.split(" ").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
   };
 
   const startListening = () => {
@@ -269,45 +275,36 @@ export default function Home() {
     }
   };
 
-
   return (
     <div className="home-container">
       <Header />
 
-      {/* ================= HERO SECTION (Updated Height) ================= */}
       <div className="hero-section d-flex align-items-center">
         <Container>
           <Row className="align-items-center justify-content-center">
             <Col lg={6} className="mb-4 mb-lg-0 text-center text-lg-start">
-              <h1 className="hero-title">
-                Track Your Bus <br /> Travel Smarter.
-              </h1>
-              <p className="hero-subtitle mx-auto mx-lg-0 ">
-                Real-time bus tracking, ETA, tickets & AI assistance.
-              </p>
+              <h1 className="hero-title">Track Your Bus <br /> Travel Smarter.</h1>
+              <p className="hero-subtitle mx-auto mx-lg-0 ">Real-time bus tracking, ETA, tickets & AI assistance.</p>
 
-              {/* === SEARCH BAR === */}
               <div
                 ref={searchRef}
                 className="search-bar-container mx-auto mx-lg-0"
                 style={{
                   borderRadius: isExpanded ? "24px" : "50px",
                   maxWidth: "450px",
-                  /* Padding logic: Expand aakumpol mathram bottom padding 20px, 
-       allathaappol top/bottom equal (10px).
-    */
                   padding: isExpanded ? "10px 14px 20px 14px" : "10px 14px",
                   overflow: "visible",
                 }}
               >
                 <div className="search-input-wrapper">
-                  <FaSearch className="ms-2 text-muted" style={{ fontSize: '20px' }} />
+                  <FaLocationArrow className="ms-2 " style={{ fontSize: '20px',color:"#D32F2F"}} /> 
                   <Form.Control
                     type="text"
                     placeholder="From..."
                     className="search-input"
                     value={fromLocation}
                     onChange={(e) => handleInputChange(e.target.value, "from")}
+                    onKeyDown={handleKeyDown}
                     onFocus={() => {
                       setIsExpanded(true);
                       setActiveField("from");
@@ -316,14 +313,7 @@ export default function Home() {
                   />
 
                   {isLoadingLocation ? (
-                    <Spinner
-                      animation="border"
-                      size="sm"
-                      variant="danger"
-                      className="mx-2"
-
-                    />
-
+                    <Spinner animation="border" size="sm" variant="danger" className="mx-2" />
                   ) : (
                     <FaCrosshairs
                       className="text-muted mx-2"
@@ -332,15 +322,8 @@ export default function Home() {
                     />
                   )}
 
-
                   <FaMicrophone
-                    onClick={() => {
-                      if (isListening) {
-                        stopListening();
-                      } else {
-                        startListening();
-                      }
-                    }}
+                    onClick={() => isListening ? null : startListening()}
                     style={{
                       fontSize: "25px",
                       cursor: "pointer",
@@ -349,26 +332,16 @@ export default function Home() {
                   />
 
                   {!isExpanded && (
-                    <Button
-                      className="search-btn"
-                      onClick={() => {
-                        setIsExpanded(true);
-                      }}
-                    >
-                      Search
-                    </Button>
+                    <Button className="search-btn" onClick={() => setIsExpanded(true)}>Search</Button>
                   )}
 
-
                   {activeField === "from" && suggestions.length > 0 && (
-                    <ListGroup
-                      className="position-absolute shadow-lg w-100"
-                      style={{ zIndex: 9999, top: "100%", left: 0 }}
-                    >
+                    <ListGroup className="position-absolute shadow-lg w-100" style={{ zIndex: 9999, top: "100%", left: 0 }}>
                       {suggestions.map((place, idx) => (
                         <ListGroup.Item
                           key={idx}
                           action
+                          active={cursor === idx}
                           onClick={() => handleSelectSuggestion(place)}
                           className="border-0 border-bottom small"
                         >
@@ -379,13 +352,8 @@ export default function Home() {
                   )}
                 </div>
 
-                {/* EXPANSION SECTION */}
                 <div
                   style={{
-                    /* Closed state-il 0 height and 0 opacity. 
-           Margin top ozhivakki, pakaram expansion div-inu ullail 
-           gap adjust cheyyan HR margin upayogikkunnu.
-        */
                     maxHeight: isExpanded ? "500px" : "0",
                     opacity: isExpanded ? 1 : 0,
                     overflow: isExpanded ? "visible" : "hidden",
@@ -393,98 +361,62 @@ export default function Home() {
                     pointerEvents: isExpanded ? "all" : "none",
                   }}
                 >
-                  {/* HR margin control cheyyunnu - Top 0 aakkiyaal alignment clear aakum */}
                   <hr className="mt-2 mb-3 text-muted opacity-25" />
 
                   <div className="search-input-wrapper mb-3">
-                    <FaMapMarkerAlt className="ms-2 text-danger" />
+                    <FaMapMarkerAlt className="ms-2 text-danger" style={{fontSize:'20px'}}/>
                     <Form.Control
                       type="text"
                       placeholder="To..."
                       className="search-input"
                       value={toLocation}
                       onChange={(e) => handleInputChange(e.target.value, "to")}
+                      onKeyDown={handleKeyDown}
                       onFocus={() => setActiveField("to")}
                       autoComplete="off"
                     />
 
                     {activeField === "to" && suggestions.length > 0 && (
-                      <ListGroup
-                        className="position-absolute shadow-lg w-100"
-                        style={{ zIndex: 9999, top: "100%", left: 0 }}
-                      >
+                      <ListGroup className="position-absolute shadow-lg w-100" style={{ zIndex: 9999, top: "100%", left: 0 }}>
                         {suggestions.map((place, idx) => (
                           <ListGroup.Item
                             key={idx}
                             action
+                            active={cursor === idx}
                             onClick={() => handleSelectSuggestion(place)}
                             className="border-0 border-bottom small"
                           >
-                            <FaMapMarkerAlt className="text-danger me-2" />{" "}
-                            {place}
+                            <FaMapMarkerAlt className="text-danger me-2" /> {place}
                           </ListGroup.Item>
                         ))}
                       </ListGroup>
                     )}
                   </div>
 
-                  <Button
-                    className="w-100 search-btn py-2"
-                    onClick={handleSearch}
-                  >
-                    Search Buses
-                  </Button>
+                  <Button className="w-100 search-btn py-2" onClick={handleSearch}>Search Buses</Button>
                 </div>
               </div>
             </Col>
 
-            <Col
-              lg={6}
-              className="text-center position-relative hero-image-wrapper mt-4 mt-lg-0"
-            >
+            <Col lg={6} className="text-center position-relative hero-image-wrapper mt-4 mt-lg-0">
               <div className="hero-visual">
-                <img
-                  src={heroMap}
-                  alt="Map"
-                  className="hero-map-image img-fluid"
-                />
-                <img
-                  src={heroBus}
-                  alt="Bus"
-                  className="hero-bus-image img-fluid"
-                />
+                <img src={heroMap} alt="Map" className="hero-map-image img-fluid" />
+                <img src={heroBus} alt="Bus" className="hero-bus-image img-fluid" />
               </div>
             </Col>
           </Row>
         </Container>
       </div>
 
-      {/* ================= FEATURES SECTION ================= */}
       <div className="features-section" id="routes">
         <Container className="text-center">
           <h2 className="mb-4 fw-bold">what we offer</h2>
           <Row>
             {[
-              {
-                icon: <FaMapMarkerAlt />,
-                title: "Live Bus Tracking",
-                desc: "Track your bus in real-time with live updates.",
-              },
-              {
-                icon: <FaBus />,
-                title: "ETA prediction",
-                desc: "Get accurate estimated arrival time for your trip.",
-              },
-              {
-                icon: <FaTicketAlt />,
-                title: "Digital Tickets",
-                desc: "Purchase and store bus tickets digitally.",
-              },
-              {
-                icon: <FaRobot />,
-                title: "AI Travel Assistant",
-                desc: "Ask our AI-assistant for help with routes.",
-              },
+              { icon: <FaMapMarkerAlt />, title: "Live Bus Tracking", desc: "Track your bus in real-time with live updates." },
+              { icon: <FaBus />, title: "ETA prediction", desc: "Get accurate estimated arrival time for your trip." },
+              { icon: <FaTicketAlt />, title: "Digital Tickets", desc: "Purchase and store bus tickets digitally." },
+              { icon: <FaRobot />, title: "AI Travel Assistant", desc: "Ask our AI-assistant for help with routes." },
             ].map((f, i) => (
               <Col md={3} sm={6} key={i} className="mb-4">
                 <div className="feature-box">
@@ -498,101 +430,42 @@ export default function Home() {
         </Container>
       </div>
 
-      {/* ================= LOWER SECTION ================= */}
       <div className="lower-section" id="tracking">
         <Container className="py-5">
           <Row className="align-items-center">
             <Col lg={4} className="mb-4">
               <h2 className="fw-bold mb-3">Live Bus Tracking</h2>
-              <p className="text-muted">
-                Discover all available bus routes and track them in real-time.
-              </p>
-              <button
-                className="search-btn btn btn-primary"
-                onClick={handleViewRoutes}
-              >
-                View Available Routes
-              </button>
+              <p className="text-muted">Discover all available bus routes and track them in real-time.</p>
+              <button className="search-btn btn btn-primary" onClick={handleViewRoutes}>View Available Routes</button>
             </Col>
             <Col lg={8} className="text-center">
-              <div
-                style={{
-                  position: "relative",
-                  display: "inline-block",
-                  width: "100%",
-                  maxWidth: "500px",
-                  height: "300px",
-                }}
-              >
-                <img
-                  src={heroMap}
-                  alt="Map"
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "cover",
-                    borderRadius: "20px",
-                    boxShadow: "0 10px 30px rgba(0,0,0,0.1)",
-                  }}
-                />
-                <img
-                  src={heroBus}
-                  alt="Bus"
-                  style={{
-                    position: "absolute",
-                    bottom: "-10%",
-                    right: "-5%",
-                    width: "60%",
-                    animation: "float 5.5s ease-in-out infinite",
-                  }}
-                />
+              <div style={{ position: "relative", display: "inline-block", width: "100%", maxWidth: "500px", height: "300px" }}>
+                <img src={heroMap} alt="Map" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "20px", boxShadow: "0 10px 30px rgba(0,0,0,0.1)" }} />
+                <img src={heroBus} alt="Bus" style={{ position: "absolute", bottom: "-10%", right: "-5%", width: "60%", animation: "float 5.5s ease-in-out infinite" }} />
               </div>
             </Col>
           </Row>
         </Container>
       </div>
 
-      {/* --- ALL ROUTES MODAL --- */}
-      <Modal
-        show={showRoutesModal}
-        onHide={() => setShowRoutesModal(false)}
-        size="lg"
-        centered
-      >
+      <Modal show={showRoutesModal} onHide={() => setShowRoutesModal(false)} size="lg" centered>
         <Modal.Header closeButton>
-          <Modal.Title className="fw-bold text-danger">
-            Available Bus Routes
-          </Modal.Title>
+          <Modal.Title className="fw-bold text-danger">Available Bus Routes</Modal.Title>
         </Modal.Header>
         <Modal.Body style={{ maxHeight: "60vh", overflowY: "auto" }}>
           {loadingRoutes ? (
-            <div className="text-center py-5">
-              <Spinner animation="border" variant="danger" />
-            </div>
+            <div className="text-center py-5"><Spinner animation="border" variant="danger" /></div>
           ) : (
             <div className="table-responsive">
               <table className="table table-hover">
-                <thead>
-                  <tr>
-                    <th>Bus Name</th>
-                    <th>Start</th>
-                    <th>End</th>
-                    <th>Trips</th>
-                  </tr>
-                </thead>
+                <thead><tr><th>Bus Name</th><th>Start</th><th>End</th><th>Trips</th></tr></thead>
                 <tbody>
                   {allRoutes.map((route, i) => (
                     <tr key={i}>
                       <td className="fw-bold">{route.bus_name}</td>
                       <td>{route.start_location}</td>
                       <td>{route.end_location}</td>
-                      <td>
-                        {route.trips?.map((t, idx) => (
-                          <span key={idx} className="badge bg-secondary me-1">
-                            {t.start_time?.slice(0, 5)}
-                          </span>
-                        ))}
-                      </td>
+                      <td>{route.trips?.map((t, idx) => <span key={idx} className="badge bg-secondary me-1">{t.start_time?.slice(0, 5)}</span>)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -600,11 +473,7 @@ export default function Home() {
             </div>
           )}
         </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShowRoutesModal(false)}>
-            Close
-          </Button>
-        </Modal.Footer>
+        <Modal.Footer><Button variant="secondary" onClick={() => setShowRoutesModal(false)}>Close</Button></Modal.Footer>
       </Modal>
 
       <Footer />

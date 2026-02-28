@@ -21,11 +21,11 @@ export default function ForgotPassword() {
     };
 
     return (
-        <Container className="d-flex justify-content-center align-items-center" style={{ minHeight: '80vh' }}>
-            <Card className="p-4 shadow-sm border-0" style={{ width: '400px' }}>
+        <Container className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh' }}>
+            <Card className="p-4 shadow-sm border-33" style={{ width: '350px' }}>
                 <h3 className="text-center fw-bold mb-3 text-danger">Forgot Password?</h3>
                 <p className="text-muted small text-center mb-4">Enter your email and we'll send you a reset link.</p>
-                <Form onSubmit={handleSubmit}>
+                <Form onSubmit={handleSubmit} >
                     <Form.Group className="mb-3">
                         <Form.Control
                             type="email"
@@ -35,9 +35,11 @@ export default function ForgotPassword() {
                             required
                         />
                     </Form.Group>
-                    <Button variant="danger" type="submit" className="w-100 fw-bold" disabled={loading}>
+                    <div style={{marginLeft:'65px'}}>
+                        <Button variant="danger" type="submit" className="fw-bold" disabled={loading}>
                         {loading ? 'Sending...' : 'Send Reset Link'}
                     </Button>
+                    </div>
                 </Form>
             </Card>
         </Container>

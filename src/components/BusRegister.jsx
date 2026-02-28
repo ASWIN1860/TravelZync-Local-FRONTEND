@@ -180,20 +180,20 @@ export default function BusRegister() {
                   <Form onSubmit={handleSubmit} className="mt-2">
                     <Form.Group className="mb-2">
                       <Form.Label className="fw-bold small d-flex align-items-center">
-                        Username {renderStatusIcon(usernameStatus)}
+                        Username<span style={{color:'red'}}>*</span> {renderStatusIcon(usernameStatus)}
                         {usernameStatus === 'taken' && <span className="text-danger small ms-2">Taken</span>}
                       </Form.Label>
                       <Form.Control type="text" name="username" value={formData.username} pattern="^[A-Za-z][A-Za-z0-9]{3,14}$" className="bus-reg-input" onChange={handleChange} required />
                     </Form.Group>
 
                     <Form.Group className="mb-2">
-                      <Form.Label className="fw-bold small">Bus Name</Form.Label>
+                      <Form.Label className="fw-bold small">Bus Name<span style={{color:'red'}}>*</span></Form.Label>
                       <Form.Control type="text" name="busName" value={formData.busName} pattern="^[A-Za-z]{2,15}$" className="bus-reg-input" onChange={handleChange} required />
                     </Form.Group>
 
                     <Form.Group className="mb-2">
                       <Form.Label className="fw-bold small d-flex align-items-center">
-                        Registration Number {renderStatusIcon(regNumberStatus)}
+                        Registration Number<span style={{color:'red'}}>*</span> {renderStatusIcon(regNumberStatus)}
                         {regNumberStatus === 'taken' && <span className="text-danger small ms-2">Taken</span>}
                         {regNumberStatus === 'invalid_format' && <span className="text-danger small ms-2">Must mix letters & numbers</span>}
                         {regNumberStatus === 'too_short' && <span className="text-danger small ms-2">Must be at least 6 characters</span>}
@@ -203,7 +203,7 @@ export default function BusRegister() {
 
                     <Form.Group className="mb-2">
                       <Form.Label className="fw-bold small d-flex align-items-center">
-                        Email {renderStatusIcon(emailStatus)}
+                        Email<span style={{color:'red'}}>*</span> {renderStatusIcon(emailStatus)}
                         {emailStatus === 'taken' && <span className="text-danger small ms-2">Taken</span>}
                       </Form.Label>
                       <Form.Control type="email" name="email" value={formData.email} className="bus-reg-input" onChange={handleChange} required />
@@ -213,7 +213,7 @@ export default function BusRegister() {
                     <Row>
                       <Col xs={12}>
                         <Form.Group className="mb-2">
-                          <Form.Label className="fw-bold small">Password</Form.Label>
+                          <Form.Label className="fw-bold small">Password<span style={{color:'red'}}>*</span></Form.Label>
                           <InputGroup>
                             <Form.Control
                               type={showPassword ? "text" : "password"}
@@ -267,7 +267,7 @@ export default function BusRegister() {
 
                       <Col xs={12}>
                         <Form.Group className="mb-3">
-                          <Form.Label className="fw-bold small">Confirm Password</Form.Label>
+                          <Form.Label className="fw-bold small">Confirm Password<span style={{color:'red'}}>*</span></Form.Label>
                           <InputGroup>
                             <Form.Control
                               type={showConfirmPassword ? "text" : "password"}

@@ -33,7 +33,7 @@ export default function AuthPage() {
 
   // Password Visibility States
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false); // <--- NEW STATE
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
 
   // Availability States
@@ -201,11 +201,12 @@ export default function AuthPage() {
                     {isLogin ? 'LOGIN' : 'SIGN UP'}
                   </h2>
 
-                  <Form onSubmit={handleSubmit}>
+                  {/* Added autoComplete="on" to the form */}
+                  <Form onSubmit={handleSubmit} autoComplete="on">
                     {!isLogin && (
                       <Form.Group className="mb-3">
                         <Form.Label className="fw-bold small d-flex align-items-center">
-                          Username {renderStatusIcon(usernameStatus)}
+                          Username <span style={{color:'red'}}>*</span>{renderStatusIcon(usernameStatus)}
                           {usernameStatus === 'taken' && <span className="text-danger small ms-2">Taken</span>}
                         </Form.Label>
                         <Form.Control type="text" name="username" placeholder="Adamjohn" pattern="^[A-Za-z][A-Za-z0-9]{3,14}$" className="auth-input" onChange={handleChange} required />
@@ -214,18 +215,28 @@ export default function AuthPage() {
 
                     <Form.Group className="mb-3">
                       <Form.Label className="fw-bold small d-flex align-items-center">
-                        Email Address {!isLogin && renderStatusIcon(emailStatus)}
+                        Email Address  <span style={{color:'red'}}>*</span> {!isLogin && renderStatusIcon(emailStatus)}
                         {!isLogin && emailStatus === 'taken' && <span className="text-danger small ms-2">Taken</span>}
                       </Form.Label>
-                      <Form.Control type="email" name="email" value={formData.email} placeholder="john@gmail.com" className="auth-input" onChange={handleChange} required />
+                      <Form.Control 
+                        type="email" 
+                        name="email" 
+                        autoComplete="username" 
+                        value={formData.email} 
+                        placeholder="john@gmail.com" 
+                        className="auth-input" 
+                        onChange={handleChange} 
+                        required 
+                      />
                     </Form.Group>
 
                     <Form.Group className="mb-3">
-                      <Form.Label className="fw-bold small">Password</Form.Label>
+                      <Form.Label className="fw-bold small">Password<span style={{color:'red'}}>*</span></Form.Label>
                       <InputGroup>
                         <Form.Control
                           type={showPassword ? "text" : "password"}
                           name="password"
+                          autoComplete={isLogin ? "current-password" : "new-password"}
                           placeholder="********"
                           className="auth-input"
                           onChange={handleChange}
@@ -275,11 +286,12 @@ export default function AuthPage() {
 
                     {!isLogin && (
                       <Form.Group className="mb-2">
-                        <Form.Label className="fw-bold small">Confirm Password</Form.Label>
+                        <Form.Label className="fw-bold small">Confirm Password<span style={{color:'red'}}>*</span></Form.Label>
                         <InputGroup>
                           <Form.Control
-                            type={showConfirmPassword ? "text" : "password"} // <--- Dynamic type
+                            type={showConfirmPassword ? "text" : "password"}
                             name="confirmPassword"
+                            autoComplete="new-password"
                             onPaste={(e) => e.preventDefault()}
                             pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,16}$"
                             placeholder="********"
@@ -289,7 +301,7 @@ export default function AuthPage() {
                             style={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
                           />
                           <InputGroup.Text
-                            onClick={() => setShowConfirmPassword(!showConfirmPassword)} // <--- Toggle function
+                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                             style={{ cursor: 'pointer', background: '#f8f9fa', border: 'none', borderTopRightRadius: '50px', borderBottomRightRadius: '50px' }}
                           >
                             {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}

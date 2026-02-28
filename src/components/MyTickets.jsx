@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Container, Row, Col, Spinner, Badge } from 'react-bootstrap';
+import { Container, Row, Col, Spinner, Button } from 'react-bootstrap';
 import { FaBus, FaMapMarkerAlt, FaCalendarAlt, FaCheckCircle, FaTimesCircle, FaLongArrowAltRight, FaTicketAlt } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
 import Header from './Header';
@@ -68,9 +68,11 @@ export default function MyTickets() {
                                 <FaTicketAlt className="text-danger mb-3" size={50} />
                                 <h3 className="fw-bold mb-3">Login Required</h3>
                                 <p className="text-muted mb-4">You need to be logged in to view your booked tickets. Please sign in to access your itinerary.</p>
-                                <button className="btn btn-danger px-4 py-2 fw-bold rounded-pill" onClick={() => navigate('/login')}>
+                                <div>
+                                    <Button className="btn btn-danger px-4 py-2 fw-bold rounded-pill" onClick={() => navigate('/login')}>
                                     Login to Continue
-                                </button>
+                                </Button>
+                                </div>
                             </div>
                         </div>
                     ) : tickets.length > 0 ? (

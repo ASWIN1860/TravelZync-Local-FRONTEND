@@ -42,7 +42,8 @@ function AppContent({ preload }) {
   const hideChatBot = 
     (location.pathname === '/' && preload) || 
     location.pathname === '/forgot-password' || 
-    location.pathname.startsWith('/reset-password'); 
+    location.pathname.startsWith('/reset-password')|| 
+    location.pathname === ('/bus-panel'); 
 
   return (
     <>
