@@ -7,6 +7,9 @@ import { FaMicrophone } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import botImg from "../assets/images/ChatBotIcon.png";
 
+import ReactMarkdown from 'react-markdown';
+
+
 const Chatbot = () => {
   const [messages, setMessages] = useState([
     { sender: "bot", text: "Hello! How can I assist you today?" },
@@ -138,7 +141,8 @@ const Chatbot = () => {
         return [...updated, { sender: "bot", text: botReply }];
       });
 
-      speakResponse(botReply, finalLang);
+      // speakResponse(botReply, finalLang);
+
       setIsBackendOnline(true);
     } catch {
       setIsBackendOnline(false);
@@ -210,7 +214,14 @@ const Chatbot = () => {
                 <img src={botImg} alt="Bot" className="chat-avatar" />
               )}
               <div className={`chat-bubble ${msg.sender}`}>
-                {msg.text}
+                {/* {msg.text} */}
+
+                 {/* response as points*/}
+                <ReactMarkdown>
+                  {msg.text}
+                </ReactMarkdown>
+
+
               </div>
             </div>
           ))}
