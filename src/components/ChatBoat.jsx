@@ -186,7 +186,7 @@ const Chatbot = () => {
             />
 
             <div>
-              <div className="bot-name">TravelSync AI</div>
+              <div className="bot-name">TravelZync AI</div>
               <div className="status-indicator">
                 {isBackendOnline ? (
                   <>online <GoDotFill style={{ color: "green" }} /></>
