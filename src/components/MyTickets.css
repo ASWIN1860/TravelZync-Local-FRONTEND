@@ -29,6 +29,77 @@
   border-radius: 2px;
 }
 
+/* Common Custom Button */
+.custom-btn-red {
+  background-color: #D32F2F;
+  color: white;
+  padding: 10px 30px;
+  border-radius: 50px;
+  border: none;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-block;
+  transition: background 0.3s;
+  cursor: pointer;
+}
+
+.custom-btn-red:hover {
+  background-color: #b71c1c;
+  color: white;
+}
+
+/* Empty State Fix */
+.empty-tickets {
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+  max-width: 550px;
+  margin: 60px auto;
+  padding: 60px 20px;
+  
+  /* Flex Centering Logic */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 4rem;
+  color: #dee2e6;
+  margin-bottom: 20px;
+}
+
+.empty-title {
+  font-weight: 700;
+  color: #495057;
+  margin-bottom: 10px;
+}
+
+.empty-text {
+  color: #6c757d;
+  margin-bottom: 25px;
+}
+
+/* Login Required Styles */
+.login-required-section {
+  display: flex;
+  justify-content: center;
+  padding: 50px 0;
+}
+
+.login-card {
+  text-align: center;
+  padding: 50px;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+  max-width: 500px;
+  width: 100%;
+}
+
+/* Ticket Card Styles */
 .ticket-card {
   background: white;
   border-radius: 15px;
@@ -89,10 +160,6 @@
   flex: 1;
 }
 
-.location-box {
-  text-align: center;
-}
-
 .location-name {
   font-weight: 700;
   font-size: 1.1rem;
@@ -145,7 +212,6 @@
   gap: 8px;
 }
 
-/* Status Badges */
 .status-badge {
   padding: 6px 15px;
   border-radius: 50px;
@@ -166,84 +232,20 @@
   color: #842029;
 }
 
-/* Empty State */
-.empty-tickets {
-  text-align: center;
-  padding: 60px 20px;
-  background: white;
-  border-radius: 15px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-}
-
-.empty-icon {
-  font-size: 4rem;
-  color: #dee2e6;
-  margin-bottom: 20px;
-}
-
-.empty-title {
-  font-weight: 700;
-  color: #495057;
-  margin-bottom: 10px;
-}
-
-/* --- FIXED RESPONSIVE CODE --- */
+/* Responsive Queries */
 @media (max-width: 768px) {
-  .tickets-title {
-    display: block;
-    text-align: center;
+  .empty-tickets {
+    margin: 20px 15px;
   }
-
-  .tickets-title::after {
-    left: 25%;
-  }
-
-  .ticket-header {
-    flex-direction: column;
-    gap: 10px;
-    text-align: center;
-  }
-
-  .ticket-bus-name {
-    justify-content: center;
-  }
-
   .ticket-body {
     flex-direction: column;
-    align-items: center; /* Centered content */
-    gap: 20px;
-    text-align: center;
+    align-items: center;
   }
-
-  .route-info {
-    width: 100%;
-    flex-direction: column; /* Stacks locations vertically */
-    justify-content: center;
-    gap: 10px;
-  }
-
   .route-arrow {
-    transform: rotate(90deg); /* Arrow points down in mobile */
-    margin: 5px 0;
+    transform: rotate(90deg);
   }
-
-  .ticket-details {
-    width: 100%;
-    justify-content: center; /* Centered price */
-    text-align: center;
-  }
-
-  /* Resetting Bootstrap alignment classes for mobile */
-  .location-box.text-start, 
-  .location-box.text-end, 
-  .detail-item.text-end {
-    text-align: center !important;
-  }
-
   .ticket-footer {
     flex-direction: column;
-    gap: 15px;
-    align-items: center; /* Centered footer items */
-    text-align: center;
+    gap: 10px;
   }
 }

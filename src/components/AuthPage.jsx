@@ -311,13 +311,7 @@ export default function AuthPage() {
                     )}
 
                     {isLogin && (
-                      <div className="d-flex justify-content-between small mb-4">
-                        <Form.Check
-                          type="checkbox"
-                          label="Remember Me"
-                          checked={rememberMe}
-                          onChange={(e) => setRememberMe(e.target.checked)}
-                        />
+                      <div className="d-flex justify-content-end small mb-3">
                         <span className="auth-link" onClick={handleForgotPassword}>Forgot Password?</span>
                       </div>
                     )}

@@ -435,8 +435,8 @@ export default function Home() {
           <Row className="align-items-center">
             <Col lg={4} className="mb-4">
               <h2 className="fw-bold mb-3">Live Bus Tracking</h2>
-              <p className="text-muted">Discover all available bus routes and track them in real-time.</p>
-              <button className="search-btn btn btn-primary" onClick={handleViewRoutes}>View Available Routes</button>
+              <p className="text-muted fw-bold">Discover all available bus routes and track them in real-time.</p>
+              {/* <button className="search-btn btn btn-primary" onClick={handleViewRoutes}>View Available Routes</button> */}
             </Col>
             <Col lg={8} className="text-center">
               <div style={{ position: "relative", display: "inline-block", width: "100%", maxWidth: "500px", height: "300px" }}>

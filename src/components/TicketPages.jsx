@@ -138,17 +138,13 @@ export default function TicketPages() {
 
         try {
             const doc = new jsPDF();
-
-            // --- BRANDING HEADER ---
-            doc.setFillColor(211, 47, 47); // BRAND_RED
+            doc.setFillColor(211, 47, 47);
             doc.rect(0, 0, 210, 40, 'F');
             doc.setTextColor(255, 255, 255);
             doc.setFontSize(22);
-            doc.font = "helvetica";
             doc.setFont("helvetica", "bold");
             doc.text("TravelSync Bus Ticket", 105, 25, { align: "center" });
 
-            // --- TICKET DETAILS ---
             doc.setTextColor(0, 0, 0);
             doc.setFontSize(14);
             doc.setFont("helvetica", "normal");
@@ -171,14 +167,12 @@ export default function TicketPages() {
 
             yPos += 20;
             doc.setFontSize(16);
-            doc.setTextColor(0, 128, 0); // Green
+            doc.setTextColor(0, 128, 0);
             doc.text(`Amount Paid: ₹${generatedTicket.price}`, 20, yPos);
 
-            // --- QR CODE GENERATION ---
             const qrDataUrl = await QRCode.toDataURL(generatedTicket.id, { width: 150, margin: 1 });
             doc.addImage(qrDataUrl, 'PNG', 130, 50, 60, 60);
 
-            // Footer
             doc.setFontSize(10);
             doc.setTextColor(100, 100, 100);
             doc.text("Thank you for traveling with TravelSync!", 105, 280, { align: "center" });
@@ -195,14 +189,15 @@ export default function TicketPages() {
     return (
         <div className="ticket-page-root">
             <Header />
-
+            
             {!isAuthenticated ? (
-                <div className="custom-container d-flex flex-column align-items-center justify-content-center" style={{ minHeight: '60vh' }}>
-                    <div className="text-center p-5 shadow-sm bg-white rounded" style={{ maxWidth: '500px' }}>
-                        <FaTicketAlt className="text-danger mb-3" size={50} />
-                        <h3 className="fw-bold mb-3">Login Required</h3>
-                        <p className="text-muted mb-4">You need to be logged in to search for buses and book tickets. Please sign in to continue your journey.</p>
-                        <button className="btn btn-danger px-4 py-2 fw-bold rounded-pill" onClick={() => navigate('/login')}>
+                
+                <div className="login-overlay-container py-5">
+                    <div className="login-required-card">
+                        <FaTicketAlt className="login-icon" size={60} />
+                        <h3 className="login-title">Login Required</h3>
+                        <p className="login-desc">You need to be logged in to search for buses and book tickets. Please sign in to continue your journey.</p>
+                        <button className="login-btn" onClick={() => navigate('/login')}>
                             Login to Continue
                         </button>
                     </div>
@@ -266,7 +261,6 @@ export default function TicketPages() {
                         )}
                     </div>
 
-                    {/* === CUSTOM MODAL === */}
                     {showBookModal && (
                         <div className="modal-overlay">
                             <div className="modal-box">

@@ -3,7 +3,6 @@ import { Navbar, Nav, Container, Button, Form, Modal, InputGroup, ListGroup } fr
 import { FaMapMarkerAlt, FaUserCircle } from 'react-icons/fa';
 import { useNavigate, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
-// --- NEW IMPORTS ---
 import { getSuggestionsAPI, getCurrentUserAPI } from '../api/fetchApi';
 
 import TravelSyncLogo from '../assets/images/TravelSyncLogo.png';
@@ -22,6 +21,9 @@ export default function Header() {
   const [suggestions, setSuggestions] = useState([]);
   const [activeField, setActiveField] = useState(null);
   const [inputValue, setInputValue] = useState("");
+  
+  // --- KEYBOARD NAV STATE ---
+  const [focusedIndex, setFocusedIndex] = useState(-1);
 
   // --- USER STATE ---
   const [user, setUser] = useState(null);
@@ -33,16 +35,12 @@ export default function Header() {
       if (!token) return;
 
       try {
-        // Updated to use the generic 'me' endpoint
         const res = await getCurrentUserAPI();
         if (res.status === 200) {
           setUser({ name: res.data.username });
         }
       } catch (err) {
         console.error("Session check failed:", err);
-        // Optional: If you want to auto-logout on error
-        // localStorage.clear();
-        // setUser(null);
       }
     };
 
@@ -63,8 +61,12 @@ export default function Header() {
     const timer = setTimeout(() => {
       if (inputValue.length > 1) {
         getSuggestionsAPI(inputValue)
-          .then(res => { if (res.status === 200) setSuggestions(res.data); })
+          .then(res => { 
+            if (res.status === 200) setSuggestions(res.data); 
+          })
           .catch(err => console.error(err));
+      } else {
+        setSuggestions([]);
       }
     }, 300);
     return () => clearTimeout(timer);
@@ -76,14 +78,38 @@ export default function Header() {
 
     setActiveField(field);
     setInputValue(value);
+    setFocusedIndex(-1); // Reset focus when typing
   };
 
   const handleSelectSuggestion = (placeName) => {
     if (activeField === 'from') setFromLoc(placeName);
     else setToLoc(placeName);
+    
     setSuggestions([]);
     setActiveField(null);
     setInputValue("");
+    setFocusedIndex(-1);
+  };
+
+  // --- KEYBOARD HANDLER ---
+  const handleKeyDown = (e) => {
+    if (suggestions.length === 0) return;
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setFocusedIndex(prev => (prev < suggestions.length - 1 ? prev + 1 : prev));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setFocusedIndex(prev => (prev > 0 ? prev - 1 : -1));
+    } else if (e.key === "Enter") {
+      if (focusedIndex !== -1) {
+        e.preventDefault();
+        handleSelectSuggestion(suggestions[focusedIndex]);
+      }
+    } else if (e.key === "Escape") {
+      setSuggestions([]);
+      setFocusedIndex(-1);
+    }
   };
 
   const handleSearchSubmit = (e) => {
@@ -110,8 +136,6 @@ export default function Header() {
           <Navbar.Collapse id="basic-navbar-nav">
             <Nav className="mx-auto fw-medium">
               <Nav.Link href="/" className="nav-link-custom">Home</Nav.Link>
-              {/* <Nav.Link href="#routes" className="nav-link-custom">Routes</Nav.Link> */}
-              {/* <Nav.Link href="#tracking" className="nav-link-custom">Live Tracking</Nav.Link> */}
               <Nav.Link className="nav-link-custom" style={{ cursor: 'pointer' }} onClick={handleShowSearch}>
                 Tickets
               </Nav.Link>
@@ -123,9 +147,8 @@ export default function Header() {
             <div className="header-controls">
               {localStorage.getItem('token') ? (
                 <div className="d-flex align-items-center gap-3">
-                  <span className="user-badge  fw-bold pe-2">
-                    <FaUserCircle className="me-1 text-white " size={23} />
-                    {/* Use fetched name or fallback */}
+                  <span className="user-badge fw-bold pe-2">
+                    <FaUserCircle className="me-1 text-white" size={23} />
                     {user ? user.name : "Loading..."}
                   </span>
                   <Button
@@ -137,25 +160,24 @@ export default function Header() {
                   </Button>
                 </div>
               ) : (
-                <>
-                  <Button
-                    variant="outline-light"
-                    className="header-auth-btn header-ghost-btn fw-bold me-2 "
-                    onClick={() => navigate('/login')}
-                  >
-                    Login
-                  </Button>
-                </>
+                <Button
+                  variant="outline-light"
+                  className="header-auth-btn header-ghost-btn fw-bold me-2"
+                  onClick={() => navigate('/login')}
+                >
+                  Login
+                </Button>
               )}
             </div>
-
           </Navbar.Collapse>
         </Container>
       </Navbar>
 
       {/* --- SEARCH MODAL --- */}
-      <Modal show={showSearch} onHide={() => setShowSearch(false)} centered>
-        <Modal.Header closeButton className="border-0"><Modal.Title className="fw-bold">Find Bus Tickets</Modal.Title></Modal.Header>
+      <Modal show={showSearch} onHide={() => { setShowSearch(false); setSuggestions([]); }} centered>
+        <Modal.Header closeButton className="border-0">
+          <Modal.Title className="fw-bold">Find Bus Tickets</Modal.Title>
+        </Modal.Header>
         <Modal.Body className="p-4">
           <Form onSubmit={handleSearchSubmit}>
 
@@ -168,13 +190,23 @@ export default function Header() {
                   className="modal-input"
                   value={fromLoc}
                   onChange={(e) => handleInputChange(e.target.value, 'from')}
+                  onKeyDown={handleKeyDown}
                   required
+                  autoComplete="off"
                 />
               </InputGroup>
               {activeField === 'from' && suggestions.length > 0 && (
                 <ListGroup className="position-absolute w-100 shadow mt-1" style={{ zIndex: 1050, maxHeight: '200px', overflowY: 'auto' }}>
                   {suggestions.map((p, i) => (
-                    <ListGroup.Item key={i} action onClick={() => handleSelectSuggestion(p)}>{p}</ListGroup.Item>
+                    <ListGroup.Item 
+                      key={i} 
+                      action 
+                      active={i === focusedIndex}
+                      onClick={() => handleSelectSuggestion(p)}
+                      onMouseEnter={() => setFocusedIndex(i)}
+                    >
+                      {p}
+                    </ListGroup.Item>
                   ))}
                 </ListGroup>
               )}
@@ -191,13 +223,23 @@ export default function Header() {
                   className="modal-input"
                   value={toLoc}
                   onChange={(e) => handleInputChange(e.target.value, 'to')}
+                  onKeyDown={handleKeyDown}
                   required
+                  autoComplete="off"
                 />
               </InputGroup>
               {activeField === 'to' && suggestions.length > 0 && (
                 <ListGroup className="position-absolute w-100 shadow mt-1" style={{ zIndex: 1050, maxHeight: '200px', overflowY: 'auto' }}>
                   {suggestions.map((p, i) => (
-                    <ListGroup.Item key={i} action onClick={() => handleSelectSuggestion(p)}>{p}</ListGroup.Item>
+                    <ListGroup.Item 
+                      key={i} 
+                      action 
+                      active={i === focusedIndex}
+                      onClick={() => handleSelectSuggestion(p)}
+                      onMouseEnter={() => setFocusedIndex(i)}
+                    >
+                      {p}
+                    </ListGroup.Item>
                   ))}
                 </ListGroup>
               )}
