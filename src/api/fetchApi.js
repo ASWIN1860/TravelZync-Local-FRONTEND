@@ -1,13 +1,14 @@
 import axios from 'axios';
 
 // 1. CONFIGURATION
-const BASE_URL = "http://127.0.0.1:8000";
+const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 // 2. CREATE AXIOS INSTANCE
 const api = axios.create({
   baseURL: BASE_URL,
   headers: { "Content-Type": "application/json" },
 });
+
 
 // 3. AUTOMATIC TOKEN INJECTION (Interceptor)
 api.interceptors.request.use(
