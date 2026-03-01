@@ -95,7 +95,9 @@ export default function ResetPassword() {
                         </InputGroup>
                     </Form.Group>
 
-                    <Button variant="danger" type="submit" className="w-100 fw-bold">Reset Password</Button>
+                    <div className='d-flex justify-content-center'>
+                        <Button variant="danger" type="submit" className=" fw-bold mt-3">Reset Password</Button>
+                    </div>
                 </Form>
             </Card>
         </Container>
