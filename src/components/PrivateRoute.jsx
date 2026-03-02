@@ -16,7 +16,7 @@ export default function PrivateRoute({ children, requiredRole = null }) {
         <div className="tickets-title2">
             <h2 className="fw-bold">My Buses</h2>
         </div>
-        <div className="login-required-section">
+        <div className="login-required-section2">
           <div className="login-card">
             <FaTicketAlt className="text-danger mb-3" size={50} />
             <h3 className="fw-bold mb-3">Login Required</h3>

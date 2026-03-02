@@ -13,6 +13,24 @@
     padding-top: 40px;
   }
 }
+@media (min-width: 320px) and (max-width: 480px) {
+  .tickets-title2 {
+    padding-left: 10px;
+    padding-top: 50px;
+    
+  }
+  .tickets-title2::after {
+  content: '';
+  position: absolute;
+  width: 40%;
+  height: 4px;
+  background-color: #D32F2F;
+  bottom: -10px;
+  left: inherit; 
+  border-radius: 2px;
+}
+  
+}
 
 .tickets-title2::after {
   content: '';
@@ -23,4 +41,10 @@
   bottom: -10px;
   left: inherit; 
   border-radius: 2px;
+}
+.login-required-section2 {
+  display: flex;
+  justify-content: center;
+  padding: 50px 0;
+  padding-bottom: 90px;
 }

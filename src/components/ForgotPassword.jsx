@@ -35,7 +35,7 @@ export default function ForgotPassword() {
                             required
                         />
                     </Form.Group>
-                    <div style={{marginLeft:'65px'}}>
+                    <div className='d-flex justify-content-center align-items-center'>
                         <Button variant="danger" type="submit" className="fw-bold" disabled={loading}>
                         {loading ? 'Sending...' : 'Send Reset Link'}
                     </Button>

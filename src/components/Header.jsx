@@ -147,7 +147,7 @@ export default function Header() {
               {localStorage.getItem('token') ? (
                 <div className="d-flex align-items-center gap-3">
                   <span className="user-badge fw-bold pe-2">
-                    <FaUserCircle className="me-1 text-white" size={23} />
+                    <FaUserCircle className="me-1 text-white" size={28} />
                     {user ? user.name : "Loading..."}
                   </span>
                   <Button

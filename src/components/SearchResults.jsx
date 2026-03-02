@@ -392,7 +392,7 @@ export default function SearchResults() {
             {showModal && (
                 <div className="modal-overlay" onClick={() => setShowModal(false)}>
                     <div className="modal-content-custom" onClick={e => e.stopPropagation()}>
-                        <div className="modal-header-custom">
+                        <div className="modal-header-custom fw-bold">
                             <h5>{selectedRoute?.bus_name} <small>Timeline</small></h5>
                             <button className="close-btn" onClick={() => setShowModal(false)}>&times;</button>
                         </div>
