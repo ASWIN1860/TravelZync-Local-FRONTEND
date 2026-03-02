@@ -2,7 +2,7 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import {FaTicketAlt} from 'react-icons/fa';
 import Header from "./Header";
 import Footer from "./Footer";
-import './privateRoute.css'
+import './PrivateRoute.css'
 
 export default function PrivateRoute({ children, requiredRole = null }) {
   const token = localStorage.getItem("token");
