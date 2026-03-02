@@ -27,8 +27,6 @@ import { getRoutesAPI, getSuggestionsAPI } from "../api/fetchApi";
 import Header from "./Header";
 import Footer from "./Footer";
 
-import heroMap from "../assets/images/TravelSyncMap.jpeg";
-import heroBus from "../assets/images/busImage.png";
 
 import "./Home.css";
 
@@ -400,8 +398,8 @@ export default function Home() {
 
             <Col lg={6} className="text-center position-relative hero-image-wrapper mt-4 mt-lg-0">
               <div className="hero-visual">
-                <img src={heroMap} alt="Map" className="hero-map-image img-fluid" />
-                <img src={heroBus} alt="Bus" className="hero-bus-image img-fluid" />
+                <img src="/TravelSyncMap.jpeg" alt="Map" className="hero-map-image img-fluid" />
+                <img src="/busImage.png" alt="Bus" className="hero-bus-image img-fluid" />
               </div>
             </Col>
           </Row>
@@ -440,8 +438,8 @@ export default function Home() {
             </Col>
             <Col lg={8} className="text-center">
               <div style={{ position: "relative", display: "inline-block", width: "100%", maxWidth: "500px", height: "300px" }}>
-                <img src={heroMap} alt="Map" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "20px", boxShadow: "0 10px 30px rgba(0,0,0,0.1)" }} />
-                <img src={heroBus} alt="Bus" style={{ position: "absolute", bottom: "-10%", right: "-5%", width: "60%", animation: "float 5.5s ease-in-out infinite" }} />
+                <img src="/TravelSyncMap.jpeg" alt="Map" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "20px", boxShadow: "0 10px 30px rgba(0,0,0,0.1)" }} />
+                <img src="/busImage.png" alt="Bus" style={{ position: "absolute", bottom: "-10%", right: "-5%", width: "60%", animation: "float 5.5s ease-in-out infinite" }} />
               </div>
             </Col>
           </Row>

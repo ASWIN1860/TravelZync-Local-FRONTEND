@@ -1,0 +1,26 @@
+.tickets-title2 {
+  font-weight: 800;
+  color: #2c3e50;
+  margin-bottom: 30px;
+  position: relative;
+  display: inline-block;
+  padding-left: 0; 
+}
+
+@media (min-width: 992px) {
+  .tickets-title2 {
+    padding-left: 260px; 
+    padding-top: 40px;
+  }
+}
+
+.tickets-title2::after {
+  content: '';
+  position: absolute;
+  width: 20%;
+  height: 4px;
+  background-color: #D32F2F;
+  bottom: -10px;
+  left: inherit; 
+  border-radius: 2px;
+}

@@ -35,7 +35,7 @@ export default function AdminLayout() {
             <div className="admin-sidebar bg-dark text-white">
                 <div className=" p-3 text-center border-bottom border-secondary">
                     <h4 className="text-light fw-bold"><MdAdminPanelSettings style={{marginBottom:'6px'}}/>Admin Panel</h4>
-                    <small className="text-white fw-bold">TravelSync</small>
+                    <small className="text-white fw-bold">TravelZync</small>
                 </div>
                 <Nav className="flex-column p-2 admin-nav">
                     {navLinks.map((link) => {
@@ -67,7 +67,7 @@ export default function AdminLayout() {
                 {/* Top Navbar */}
                 <Navbar bg="white" expand="lg" className="shadow-sm mb-4 border-bottom">
                     <Container fluid>
-                        <Navbar.Brand className="fw-bold text-danger d-flex align-items-center gap-1">TravelSync Administration<RiAdminFill /></Navbar.Brand>
+                        <Navbar.Brand className="fw-bold text-danger d-flex align-items-center gap-1">TravelZync Administration<RiAdminFill /></Navbar.Brand>
                         <Navbar.Toggle aria-controls="basic-navbar-nav" />
                         <Navbar.Collapse id="basic-navbar-nav" className="justify-content-end">
                             <Navbar.Text className='text-light'>

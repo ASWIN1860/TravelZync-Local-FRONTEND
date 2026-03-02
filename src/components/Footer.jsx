@@ -12,7 +12,7 @@ export default function Footer() {
            <Row>
              <Col md={4} className="mb-4">
                 <div className="footer-brand">
-                  <FaBus className="me-2" /> TravelZync
+                  <img src="/travelzynclogomain.png" style={{width:'50px'}} alt="" /> TravelZync
                 </div>
                 <p className="footer-text">
                   @ 2026 TravelZync. All Right Reserved <br /> privacy / Terms

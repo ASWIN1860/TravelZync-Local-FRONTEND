@@ -448,9 +448,11 @@ export default function AddRoutes() {
                             <Col md={6}><Form.Label className="small fw-bold">End</Form.Label><Form.Control type="time" className="rounded-pill border-0 shadow-sm" value={endTime} onChange={(e) => setEndTime(e.target.value)} required /></Col>
                         </Row>
 
-                        <Button type="submit" className="ar-save-btn" style={{ backgroundColor: isStartValid && isEndValid ? BRAND_RED : '#ccc', color: 'white' }} disabled={!isStartValid || !isEndValid}>
+                        <div className='d-flex justify-content-center'>
+                            <Button type="submit" className="ar-save-btn w-50" style={{ backgroundColor: isStartValid && isEndValid ? BRAND_RED : '#ccc', color: 'white' }} disabled={!isStartValid || !isEndValid}>
                             Save Route
                         </Button>
+                        </div>
                     </Form>
                 </Card>
             </Container>

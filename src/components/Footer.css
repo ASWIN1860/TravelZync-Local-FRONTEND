@@ -11,7 +11,7 @@
 .footer-brand {
     display: flex;
     align-items: center;
-    margin-bottom: 1rem;
+    margin-bottom:15px;
     font-size: 1.5rem;
     font-weight: bold;
 }

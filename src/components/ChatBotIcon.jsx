@@ -1,6 +1,5 @@
 import React from 'react';
 import { useLocation, Link } from 'react-router-dom';
-import chatIcon from '../assets/images/ChatBotIcon.png';
 import '../App.css';
 
 const ChatBotIcon = () => {
@@ -16,7 +15,7 @@ const ChatBotIcon = () => {
 
     return (
         <Link to="/chatbot" className="floating-chat-icon">
-            <img src={chatIcon} alt="ChatBot" />
+            <img src="/ChatBotIcon.png" alt="ChatBot" />
         </Link>
     );
 };

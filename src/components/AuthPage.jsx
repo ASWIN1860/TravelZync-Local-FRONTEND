@@ -188,11 +188,10 @@ export default function AuthPage() {
                 {/* LEFT SIDE */}
                 <Col md={6} className="auth-brand-section">
                   <div className="auth-brand-icon-wrapper">
-                    <FaBusAlt />
-                    <FaMapMarkerAlt />
+                    <img src="/travelzynclogomain.png" style={{width:'75px'}} alt="" />
                   </div>
                   <h1 className="auth-brand-title">TravelZync</h1>
-                  <p className="auth-brand-subtitle">Your journey, perfectly synced.</p>
+                  <p className="auth-brand-subtitle ">Your journey, perfectly synced.</p>
                 </Col>
 
                 {/* RIGHT SIDE */}

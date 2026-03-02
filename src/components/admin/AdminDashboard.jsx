@@ -82,7 +82,7 @@ export default function AdminDashboard() {
                 <div className="welcome-card fw-bold">
                     <h5>Welcome to the Super Admin Panel</h5>
                     <p>
-                        Use the sidebar to navigate through different sections of the TravelSync platform. 
+                        Use the sidebar to navigate through different sections of the TravelZync platform. 
                         You have full access to view and manage users, buses, routes, locations, 
                         route templates, and bookings.
                     </p>

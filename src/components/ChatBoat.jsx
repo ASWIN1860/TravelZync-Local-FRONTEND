@@ -5,7 +5,6 @@ import "./Chatbot.css";
 import { IoArrowBackCircleSharp } from "react-icons/io5";
 import { FaMicrophone } from "react-icons/fa";
 import { Link } from "react-router-dom";
-import botImg from "../assets/images/ChatBotIcon.png";
 
 import ReactMarkdown from 'react-markdown';
 
@@ -180,7 +179,7 @@ const Chatbot = () => {
         <div className="chat-header-new">
           <div className="header-info">
             <img
-              src={botImg}
+              src="/ChatBotIcon.png"
               alt="Bot"
               style={{ height: "38px", width: "38px" }}
             />
@@ -211,7 +210,7 @@ const Chatbot = () => {
           {messages.map((msg, i) => (
             <div key={i} className={`chat-bubble-wrapper ${msg.sender}`}>
               {msg.sender === "bot" && (
-                <img src={botImg} alt="Bot" className="chat-avatar" />
+                <img src="/ChatBotIcon.png" alt="Bot" className="chat-avatar" />
               )}
               <div className={`chat-bubble ${msg.sender}`}>
                 {/* {msg.text} */}

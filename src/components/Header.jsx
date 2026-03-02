@@ -5,7 +5,6 @@ import { useNavigate, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { getSuggestionsAPI, getCurrentUserAPI } from '../api/fetchApi';
 
-import TravelSyncLogo from '../assets/images/TravelSyncLogo.png';
 
 import './Header.css';
 
@@ -128,7 +127,7 @@ export default function Header() {
         <Container>
           <Navbar.Brand href="/" className="brand-wrapper">
             <div className="brand-logo-wrapper">
-              <img src={TravelSyncLogo} alt="TravelSync logo" className="brand-logo" />
+              <img src="/travelzynclogomain.png" alt="TravelSync logo" className="brand-logo" />
             </div>
             <span className="brand-text text-white">TravelZync</span>
           </Navbar.Brand>
