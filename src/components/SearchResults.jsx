@@ -401,7 +401,7 @@ export default function SearchResults() {
                                 <div key={index} className="timeline-item">
                                     <div className="timeline-visual">
                                         <div className="dot" style={{
-                                            backgroundColor: stop.type === 'start' ? 'green' : stop.type === 'end' ? BRAND_RED : '#6c757d'
+                                            backgroundColor: stop.type === 'start' ? 'green' : stop.type === 'end' ? BRAND_RED : '#ddda1a'
                                         }}></div>
                                         {index !== timelineData.length - 1 && <div className="line"></div>}
                                     </div>
