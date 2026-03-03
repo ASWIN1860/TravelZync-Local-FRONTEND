@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // 1. CONFIGURATION
 // Use environment variables for local testing, but explicitly fall back to the live Render URL
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://travelsync-backend-kwue.onrender.com";
+const BASE_URL = "http://127.0.0.1:8000"
 // 2. CREATE AXIOS INSTANCE
 const api = axios.create({
   baseURL: BASE_URL,
