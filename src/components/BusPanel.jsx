@@ -8,17 +8,26 @@ import './BusPanel.css';
 export default function BusPanel() {
   const navigate = useNavigate();
   const [routes, setRoutes] = useState([]);
-  const [loading, setLoading] = useState(false); // Default to false for preview, change to true for prod
+  const [loading, setLoading] = useState(false); 
   const [activeTab, setActiveTab] = useState('my-routes');
 
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [selectedRouteForStatus, setSelectedRouteForStatus] = useState(null);
   const [selectedStatusOption, setSelectedStatusOption] = useState('');
 
+  // Helper to format 24h to 12h AM/PM
+  const formatTime12Hour = (timeStr) => {
+    if (!timeStr) return "";
+    let [hours, minutes] = timeStr.split(':');
+    hours = parseInt(hours);
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12 || 12;
+    return `${hours}:${minutes} ${ampm}`;
+  };
+
   useEffect(() => {
     fetchRoutes();
 
-    // Broadcast location every 10 seconds for live tracking
     const locationInterval = setInterval(() => {
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
@@ -46,7 +55,12 @@ export default function BusPanel() {
     try {
       const response = await getRoutesAPI();
       if (response && response.status === 200) {
-        setRoutes(response.data);
+        // SORT LOGIC: Sort trips inside each route by start_time string
+        const sortedRoutes = response.data.map(route => ({
+          ...route,
+          trips: [...route.trips].sort((a, b) => a.start_time.localeCompare(b.start_time))
+        }));
+        setRoutes(sortedRoutes);
       }
     } catch (error) {
       console.error("Error fetching routes:", error);
@@ -90,7 +104,6 @@ export default function BusPanel() {
 
   return (
     <div className="panel-wrapper">
-      {/* HEADER SECTION */}
       <header className="panel-header">
         <div className="custom-container py-3">
           <div className="panel-header-content">
@@ -125,7 +138,6 @@ export default function BusPanel() {
         </div>
       </header>
 
-      {/* MAIN CONTENT */}
       <main className="custom-container pb-5">
         {activeTab === 'my-routes' ? (
           <>
@@ -142,7 +154,6 @@ export default function BusPanel() {
               </div>
             ) : routes.length > 0 ? (
               <div className="routes-list-container">
-                {/* Desktop Labels */}
                 <div className="route-header-row d-none-mobile">
                   <div className="col-4 text-start">Route Info</div>
                   <div className="col-4">Trip Timings</div>
@@ -150,11 +161,9 @@ export default function BusPanel() {
                   <div className="col-2 text-end">Actions</div>
                 </div>
 
-                {/* Route Cards */}
                 {routes.map((route) => (
                   <div key={route.id} className="route-item-card shadow-sm">
                     <div className="card-grid">
-                      {/* Route Info */}
                       <div className="grid-col info-col">
                         <div className="route-flex">
                           <div className="route-icon-box d-none-mobile">
@@ -170,19 +179,17 @@ export default function BusPanel() {
                         </div>
                       </div>
 
-                      {/* Timings */}
                       <div className="grid-col timings-col">
                         <div className="mobile-label">Trip Timings</div>
                         <div className="timing-badges">
                           {route.trips.map((trip, idx) => (
                             <span key={idx} className="timing-badge">
-                              <FaClock className="me-1 text-danger" size={12} /> {trip.start_time?.slice(0, 5)}
+                              <FaClock className="me-1 text-danger" size={12} /> {formatTime12Hour(trip.start_time?.slice(0, 5))}
                             </span>
                           ))}
                         </div>
                       </div>
 
-                      {/* Status */}
                       <div className="grid-col status-col">
                         <div className="mobile-label">Status</div>
                         <span
@@ -197,7 +204,6 @@ export default function BusPanel() {
                         </span>
                       </div>
 
-                      {/* Delete */}
                       <div className="grid-col action-col">
                         <div className="mobile-label">Manage</div>
                         <button className="delete-btn" onClick={() => handleDelete(route.id)}>
@@ -235,7 +241,6 @@ export default function BusPanel() {
         )}
       </main>
 
-      {/* CUSTOM MODAL (Manual Implementation) */}
       {showStatusModal && (
         <div className="custom-modal-overlay">
           <div className="custom-modal-content shadow">

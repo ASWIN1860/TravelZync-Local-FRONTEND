@@ -57,6 +57,16 @@ export default function SearchResults() {
         };
     }, [showModal, selectedRoute]);
 
+    // Helper to format 24h to 12h AM/PM
+    const formatTime12Hour = (timeStr) => {
+        if (!timeStr) return "";
+        let [hours, minutes] = timeStr.split(':');
+        hours = parseInt(hours);
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12 || 12;
+        return `${hours}:${minutes} ${ampm}`;
+    };
+
     const fetchLiveLocation = async (routeId) => {
         try {
             const res = await getLiveBusLocationAPI(routeId);
@@ -86,7 +96,13 @@ export default function SearchResults() {
         try {
             const response = await searchBusAPI(fromQuery, toQuery);
             if (response.status === 200) {
-                setBuses(response.data);
+                // Sort the main bus list by the first trip's start time
+                const sortedBuses = response.data.sort((a, b) => {
+                    const timeA = a.trips[0]?.start_time || "99:99";
+                    const timeB = b.trips[0]?.start_time || "99:99";
+                    return timeA.localeCompare(timeB);
+                });
+                setBuses(sortedBuses);
             }
         } catch (error) {
             console.error("Search failed", error);
@@ -320,7 +336,7 @@ export default function SearchResults() {
                                     <div className="journey-visual-section">
                                         <div className="journey-stop text-left">
                                             <div className="location-display">{route.start_location}</div>
-                                            <small className="text-muted">{route.trips[0]?.start_time?.slice(0, 5)}</small>
+                                            <small className="text-muted">{formatTime12Hour(route.trips[0]?.start_time?.slice(0, 5))}</small>
                                         </div>
                                         <div className="bus-icon-wrapper-custom">
                                             <div className="visual-separator"></div>
@@ -328,7 +344,7 @@ export default function SearchResults() {
                                         </div>
                                         <div className="journey-stop text-right">
                                             <div className="location-display">{route.end_location}</div>
-                                            <small className="text-muted">{route.trips[0]?.end_time?.slice(0, 5)}</small>
+                                            <small className="text-muted">{formatTime12Hour(route.trips[0]?.end_time?.slice(0, 5))}</small>
                                         </div>
                                     </div>
 
@@ -355,9 +371,11 @@ export default function SearchResults() {
                                     <div className="schedule-info-group">
                                         <small className="schedule-label">Schedules:</small>
                                         <div className="badge-group">
-                                            {route.trips.map((t, i) => (
+                                            {route.trips
+                                                .sort((a, b) => a.start_time.localeCompare(b.start_time))
+                                                .map((t, i) => (
                                                 <span key={i} className="schedule-badge-custom">
-                                                    <FaClock /> {t.start_time?.slice(0, 5)}
+                                                    <FaClock /> {formatTime12Hour(t.start_time?.slice(0, 5))}
                                                 </span>
                                             ))}
                                         </div>
@@ -407,7 +425,7 @@ export default function SearchResults() {
                                     </div>
                                     <div className="timeline-text">
                                         <div className={`stop-name ${stop.type === 'stop' ? 'secondary' : ''}`}>{stop.name}</div>
-                                        {stop.time && <small className="stop-time"><FaClock /> {stop.time}</small>}
+                                        {stop.time && <small className="stop-time"><FaClock /> {formatTime12Hour(stop.time)}</small>}
                                         {closestStopIndex === index && (
                                             <div className="live-bus-badge mt-1 text-danger fw-bold" style={{ fontSize: '0.9rem', display: 'flex', alignItems: 'center' }}>
                                                 <FaBus className="me-2" /> Live: Bus is near here
